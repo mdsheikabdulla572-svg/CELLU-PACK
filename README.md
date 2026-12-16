@@ -3,7 +3,7 @@
 
 **Created by: MOHAMMED SHEIK ABDULLAH A**  
 / Department of Biotechnology  
-School of Technology
+Sethu Institute of Technology
 
 ---
 
