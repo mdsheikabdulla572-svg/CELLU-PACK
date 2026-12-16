@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CELLUPACK | Professional 3D Product Explorer</title>
+<style>
+:root{--bg:#111820;--panel:#202a35;--line:#465361;--mint:#e7b96f;--text:#f4f1eb;--muted:#b8c0c7;--gold:#d9a85f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#35414b 0,#18212b 48%,#10161e 100%);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
+header{padding:20px clamp(16px,4vw,46px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid #24423e}
+.brand{font-size:25px;font-weight:900;letter-spacing:.17em}.brand span{color:var(--gold)}.sub{font-size:10px;letter-spacing:.22em;color:#c0c7cd;margin-top:5px;font-weight:800}
+.status{border:1px solid #38675c;color:var(--mint);padding:8px 12px;border-radius:30px;font-size:10px;letter-spacing:.14em;font-weight:800}
+main{max-width:1600px;margin:auto;padding:18px clamp(12px,2.5vw,34px) 30px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.75fr);gap:18px}
+.viewer{height:min(78vh,820px);min-height:560px;position:relative;border:1px solid #31524c;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#35414b,#151e28 72%);box-shadow:0 25px 80px #0008}
+#scene{width:100%;height:100%;display:block}.viewtag{position:absolute;z-index:4;top:18px;left:18px;background:#071b1bdc;border:1px solid #3c6559;border-radius:12px;padding:10px 13px;font-size:10px;letter-spacing:.13em;color:#c6e9d9;font-weight:800;pointer-events:none}
+.hud{position:absolute;bottom:16px;left:16px;right:16px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}
+button{border:1px solid #456c61;background:#293542;color:#f4f1eb;padding:10px 13px;border-radius:10px;font-weight:750;font-size:12px;cursor:pointer;transition:.2s}
+button:hover{border-color:var(--mint);background:#3c4855}button.active,.primary{background:#8af0c1;color:#06221a;border-color:#e7b96f}
+.panel{background:linear-gradient(160deg,#283440,#1b242e);border:1px solid #536170;border-radius:22px;padding:22px;min-height:560px;box-shadow:0 20px 60px #0005}
+.kicker{font-size:10px;letter-spacing:.2em;color:var(--mint);font-weight:900}.panel h1{font-size:clamp(24px,3vw,36px);line-height:1.05;margin:10px 0 12px}.intro{font-size:13px;color:#c3cbd1;line-height:1.6}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 22px}.chip{font-size:9px;letter-spacing:.1em;border:1px solid #31564e;color:#b7ddce;border-radius:30px;padding:7px 9px}
+.selection{border-top:1px solid #31524c;padding-top:17px;margin-top:8px}.selection h2{font-size:19px;margin:8px 0}.selection p{font-size:13px;color:#d1d5d9;line-height:1.6;min-height:58px}
+.advantages{background:#18222c;border:1px solid #465361;border-radius:14px;padding:14px;margin:13px 0}.advantages strong{font-size:10px;letter-spacing:.16em;color:var(--mint)}.advantages ul{padding-left:18px;margin:8px 0 0;color:#e5e8ea;font-size:12px;line-height:1.55}.advantages li{margin:6px 0}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.parts button{text-align:left;min-height:48px;line-height:1.35}.parts button small{display:block;color:#9dbbb0;font-size:9px;margin-top:3px}.parts button.active small{color:#174a39}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:#a9c4b8;font-size:10px;margin:15px 0}.swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.note{border-top:1px solid #31524c;margin-top:18px;padding-top:13px;color:#aeb7bf;font-size:10px;line-height:1.6}
+footer{text-align:center;color:#909da8;font-size:10px;padding:0 15px 24px}
+.label3d{background:#171f29ed;border:1px solid #e7b96f;color:#fff0d6;border-radius:8px;padding:7px 9px;font:800 9px system-ui;letter-spacing:.08em;white-space:nowrap;box-shadow:0 0 18px #e7b96f55;pointer-events:none}
+@media(max-width:900px){main{grid-template-columns:1fr}.viewer{height:58vh;min-height:420px}.panel{min-height:0}.note{margin-top:16px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div><div class="brand">CELLU<span>PACK</span></div><div class="sub">BACTERIAL CELLULOSE · ADVANCED PACKAGING CONCEPT</div></div><div class="status">INTERACTIVE 3D ENGINEERING PRESENTATION</div></header>
+<main>
+<section class="viewer"><canvas id="scene"></canvas><div class="viewtag">360° PRODUCT VIEW&nbsp; / &nbsp;SELECT A COMPONENT</div><div class="hud"><button id="auto" class="active">360° AUTO ROTATE: ON</button><button id="explode">EXPLODED VIEW</button><button id="labels">LABELS: ON</button><button id="reset" class="primary">RESET CAMERA</button></div></section>
+<aside class="panel">
+<div class="kicker">DESIGN OVERVIEW / 01</div><h1>Protective packaging, reimagined.</h1>
+<p class="intro">CELLUPACK is a modular packaging concept using bacterial cellulose as a proposed bio-based material. Select any illuminated component in the 3D model or use the component list to inspect its design role.</p>
+<div class="chips"><span class="chip">BIO-BASED MATERIAL</span><span class="chip">MODULAR STRUCTURE</span><span class="chip">3D CONCEPT</span></div>
+<div class="legend"><span><i class="swatch" style="background:#8ee7bd"></i>Cellulose film</span><span><i class="swatch" style="background:#d8bd81"></i>Sample object</span><span><i class="swatch" style="background:#5cbbd0"></i>Cushion structure</span></div>
+<div class="selection"><div class="kicker">SELECTED COMPONENT</div><h2 id="partTitle">CELLUPACK ASSEMBLY</h2><p id="partDesc">Choose a component to highlight it in the model and view its purpose and proposed advantages.</p></div>
+<div class="advantages"><strong>DESIGN ADVANTAGES</strong><ul id="partPoints"><li>Layered architecture separates support, cushioning and product space.</li><li>Components can be adapted to different package dimensions.</li></ul></div>
+<div class="kicker">COMPONENT INDEX</div>
+<div class="parts">
+<button data-part="film">01 · Cellulose film<small>Visible translucent fibre membrane</small></button>
+<button data-part="shell">02 · Outer shell<small>Form and enclosure</small></button>
+<button data-part="base">03 · Support base<small>Structural foundation</small></button>
+<button data-part="cushion">04 · Cushion lattice<small>Porous protective zone</small></button>
+<button data-part="liner">05 · Inner liner<small>Product-contact insert</small></button>
+<button data-part="sample">06 · Product sample<small>Illustrative packed item</small></button>
+</div>
+<div class="note"><b>Scientific qualification:</b> This is a design concept, not a tested product. Actual strength, moisture resistance, cushioning, biodegradation and food-contact suitability require experimental validation. The animated fibre film is illustrative and does not represent measured material behaviour.</div>
+</aside>
+</main>
+<footer>CELLUPACK · STUDENT BIOTECHNOLOGY DESIGN CONCEPT · DRAG TO ORBIT · SCROLL TO ZOOM · TAP TO INSPECT</footer>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+const canvas=document.querySelector('#scene');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x18212b);
+const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(8,6.5,9);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const labelRenderer=new CSS2DRenderer();labelRenderer.domElement.style.position='absolute';labelRenderer.domElement.style.inset='0';labelRenderer.domElement.style.pointerEvents='none';canvas.parentElement.appendChild(labelRenderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.6,0);controls.enableDamping=true;controls.dampingFactor=.055;controls.enableRotate=true;controls.autoRotate=true;controls.autoRotateSpeed=1.25;controls.minDistance=3.2;controls.maxDistance=19;controls.maxPolarAngle=Math.PI*.48;
+scene.add(new THREE.HemisphereLight(0xe7edf4,0x29313b,2.25));
+const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(5,10,7);key.castShadow=true;scene.add(key);
+const rim=new THREE.PointLight(0xe7b96f,38,18);rim.position.set(-5,4,-4);scene.add(rim);
+const fill=new THREE.PointLight(0x8ba6c1,22,16);fill.position.set(4,3,5);scene.add(fill);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(10,80),new THREE.MeshStandardMaterial({color:0x343d47,roughness:.9}));ground.rotation.x=-Math.PI/2;ground.position.y=-.65;ground.receiveShadow=true;scene.add(ground);
+const stage=new THREE.Mesh(new THREE.CylinderGeometry(4.4,4.55,.22,96),new THREE.MeshStandardMaterial({color:0x49545f,metalness:.58,roughness:.3}));stage.position.y=-.52;stage.receiveShadow=true;stage.castShadow=true;scene.add(stage);
+const root=new THREE.Group();scene.add(root);const parts={};const clickable=[];
+const materials={};
+function material(color,rough=.4,metal=0,extra={}){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra})}
+const matFilm=material(0xd5e4e8,.22,.12,{transparent:true,opacity:.64,side:THREE.DoubleSide,depthWrite:false});
+const matShell=material(0x59636d,.28,.35);
+const matBase=material(0x687681,.3,.3);
+const matCushion=material(0x7da9bd,.28,.22);
+const matLiner=material(0xb8a6c7,.3,.12);
+const matSample=material(0xd9ad69,.22,.62);
+function group(name){const g=new THREE.Group();root.add(g);parts[name]=g;return g}
+function add(g,geo,mat,x=0,y=0,z=0,part){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;o.userData.part=part;g.add(o);clickable.push(o);if(!materials[part])materials[part]=[];materials[part].push(o);return o}
+function roundedBox(w,h,d,r,segments=5){const shape=new THREE.Shape();shape.moveTo(-w/2+r,-h/2);shape.lineTo(w/2-r,-h/2);shape.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);shape.lineTo(w/2,h/2-r);shape.quadraticCurveTo(w/2,h/2,w/2-r,h/2);shape.lineTo(-w/2+r,h/2);shape.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);shape.lineTo(-w/2,-h/2+r);shape.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelSegments:segments,steps:1,bevelSize:.045,bevelThickness:.045,curveSegments:8});geo.translate(0,0,-d/2);return geo}
+// Structural base
+const base=group('base');add(base,new THREE.BoxGeometry(5.5,.34,4.25),matBase,0,0,0,'base');add(base,new THREE.BoxGeometry(5.12,.08,3.87),material(0xb7c2c7,.32,.22),0,.2,0,'base');
+// Raised rounded outer shell: four engineered rails, not a cardboard carton
+const shell=group('shell');const rail=material(0x58636e,.28,.35);
+add(shell,new THREE.BoxGeometry(5.45,1.25,.24),rail,0,.78,-2.02,'shell');add(shell,new THREE.BoxGeometry(5.45,1.25,.24),rail,0,.78,2.02,'shell');add(shell,new THREE.BoxGeometry(.24,1.25,3.85),rail,-2.62,.78,0,'shell');add(shell,new THREE.BoxGeometry(.24,1.25,3.85),rail,2.62,.78,0,'shell');
+// Fine metallic rim accent
+const trim=material(0xd5b47a,.22,.78);for(const [x,z,sx,sz] of [[0,-2.02,5.5,.035],[0,2.02,5.5,.035],[-2.62,0,.035,4],[2.62,0,.035,4]])add(shell,new THREE.BoxGeometry(sx,.045,sz),trim,x,1.42,z,'shell');
+// Porous lattice cushion as connected-looking cellular rings
+const cushion=group('cushion');const tubeMat=matCushion;
+for(let x=-2.05;x<=2.06;x+=.42){for(let z=-1.45;z<=1.46;z+=.42){if(Math.hypot(x,z)>1.05){const tor=new THREE.Mesh(new THREE.TorusGeometry(.145,.045,8,16),tubeMat);tor.position.set(x,.43,z);tor.rotation.x=Math.PI/2;tor.castShadow=true;tor.userData.part='cushion';cushion.add(tor);clickable.push(tor);if(!materials.cushion)materials.cushion=[];materials.cushion.push(tor)}}}
+// Inner liner, formed as a shallow tray with a distinct finish
+const liner=group('liner');add(liner,new THREE.BoxGeometry(4.25,.11,3.05),matLiner,0,.31,0,'liner');for(const [x,z,sx,sz] of [[0,-1.5,4.3,.11],[0,1.5,4.3,.11],[-2.1,0,.11,3],[2.1,0,.11,3]])add(liner,new THREE.BoxGeometry(sx,.34,sz),matLiner,x,.48,z,'liner');
+// Sample item as a premium glass-like cylinder
+const sample=group('sample');add(sample,new THREE.CylinderGeometry(.48,.48,1.08,64),matSample,0,1.0,0,'sample');add(sample,new THREE.CylinderGeometry(.5,.5,.12,64),material(0xf0dcae,.22,.4),0,1.58,0,'sample');add(sample,new THREE.TorusGeometry(.49,.025,10,64),material(0x8e7448,.25,.7),0,1.48,0,'sample');
+// Cellulose: visibly separate, translucent thin membrane with fine fibril network and folded sample swatch
+const film=group('film');
+const filmGeo=new THREE.PlaneGeometry(3.25,2.25,42,30);filmGeo.rotateX(-Math.PI/2);
+const filmMesh=add(film,filmGeo,matFilm,-4.1,1.0,0,'film');
+const filmBase=Float32Array.from(filmGeo.attributes.position.array);
+const fibrilMat=new THREE.LineBasicMaterial({color:0xf0d7ad,transparent:true,opacity:.78});
+const fibres=new THREE.Group();film.add(fibres);
+for(let i=0;i<18;i++){const pts=[];for(let j=0;j<=30;j++){const x=-1.55+j*.103;const z=-1.02+i*.12+Math.sin(j*.42+i)*.025;pts.push(new THREE.Vector3(x,.012,z))}const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),fibrilMat);fibres.add(line)}
+for(let i=0;i<18;i++){const pts=[];for(let j=0;j<=24;j++){const z=-1.05+j*.087;const x=-1.55+i*.18+Math.sin(j*.38+i)*.028;pts.push(new THREE.Vector3(x,.016,z))}fibres.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),fibrilMat))}
+const filmEdge=new THREE.LineSegments(new THREE.EdgesGeometry(filmGeo,15),new THREE.LineBasicMaterial({color:0xf0c77f,transparent:true,opacity:1}));filmEdge.position.copy(filmMesh.position);film.add(filmEdge);
+// Labels anchored to each component
+const labelSpecs={film:['01  BACTERIAL CELLULOSE FILM',-4.1,2.05,0],shell:['02  OUTER SHELL',0,1.75,2.12],base:['03  SUPPORT BASE',0,-.02,2.25],cushion:['04  POROUS CUSHION',1.55,.82,-1.15],liner:['05  INNER LINER',-1.5,.72,1.2],sample:['06  PRODUCT SAMPLE',0,2.05,0]};
+const labelNodes={};for(const [key,s] of Object.entries(labelSpecs)){const el=document.createElement('div');el.className='label3d';el.textContent=s[0];const obj=new CSS2DObject(el);obj.position.set(s[1],s[2],s[3]);parts[key].add(obj);labelNodes[key]=obj}
+const info={
+film:['BACTERIAL CELLULOSE FILM','A separate, ultra-thin translucent membrane is shown outside the package so the proposed cellulose material is unmistakable. The fine network represents a conceptual view of cellulose nanofibre structure.',['A thin sheet can be designed to wrap, line or separate package components.','The visible fibre texture communicates the material identity more clearly than a solid box.']],
+shell:['OUTER PROTECTIVE SHELL','A rigid-form enclosure concept that surrounds the internal packaging layers.',['Defines the package geometry and helps keep the assembly together.','The rail-based design can be resized for different product formats.']],
+base:['STRUCTURAL SUPPORT BASE','The broad lower platform acts as the foundation for the package assembly.',['Provides a stable platform for the inner liner and sample.','A flat base geometry is straightforward to adapt to different dimensions.']],
+cushion:['POROUS CUSHIONING LATTICE','The open-cell lattice represents a proposed cushioning zone around the sample.',['Creates spacing between the product and outer structure.','The lattice geometry can be tuned, but impact performance must be tested.']],
+liner:['INNER PROTECTIVE LINER','A distinct insert separates the product area from the outer structure.',['Creates a defined inner surface for placing the sample.','Can be designed as a removable or replaceable component.']],
+sample:['PRODUCT / SAMPLE','The gold-coloured cylinder is only an illustrative object showing where a packed product would sit.',['Makes the protected product position easy to identify.','The cavity can be redesigned around the shape of a real product.']]
+};
+let selected='film',exploded=false,labelsOn=true;
+const glow=new THREE.PointLight(0xffd28a,0,10);scene.add(glow);
+function focus(key){selected=key;const d=info[key];document.querySelector('#partTitle').textContent=d[0];document.querySelector('#partDesc').textContent=d[1];document.querySelector('#partPoints').innerHTML=d[2].map(t=>'<li>'+t+'</li>').join('');
+document.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('active',b.dataset.part===key));
+for(const [name,arr] of Object.entries(materials)){for(const o of arr){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m&&m.emissive){m.emissive.setHex(name===key?0xffbd55:0x000000);m.emissiveIntensity=name===key?1.8:0}}o.scale.setScalar(name===key?1.025:1)}}
+const box=new THREE.Box3().setFromObject(parts[key]);const center=box.getCenter(new THREE.Vector3());const size=box.getSize(new THREE.Vector3());const dist=Math.max(size.x,size.y,size.z,1)*2.1+2.1;const direction=new THREE.Vector3(1,.65,1).normalize();const endPos=center.clone().add(direction.multiplyScalar(dist));const startPos=camera.position.clone(),startTarget=controls.target.clone();let t=0;controls.autoRotate=false;document.querySelector('#auto').classList.remove('active');document.querySelector('#auto').textContent='360° AUTO ROTATE: OFF';
+function move(){t=Math.min(1,t+.035);const e=1-Math.pow(1-t,3);camera.position.lerpVectors(startPos,endPos,e);controls.target.lerpVectors(startTarget,center,e);if(t<1)requestAnimationFrame(move)}move();
+glow.position.copy(center).add(new THREE.Vector3(0,1.3,0));glow.intensity=36;
+}
+document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>focus(b.dataset.part)));
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
+canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
+canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)return;const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(clickable,false);if(hits.length){const key=hits[0].object.userData.part;if(key)focus(key)}down=null});
+document.querySelector('#auto').onclick=()=>{controls.autoRotate=!controls.autoRotate;const b=document.querySelector('#auto');b.textContent='360° AUTO ROTATE: '+(controls.autoRotate?'ON':'OFF');b.classList.toggle('active',controls.autoRotate)};
+document.querySelector('#explode').onclick=()=>{exploded=!exploded;const offsets={film:{x:-.5,y:.4,z:0},shell:{x:0,y:exploded?1.35:0,z:0},base:{x:0,y:0,z:0},cushion:{x:0,y:exploded?.55:0,z:0},liner:{x:0,y:exploded?.9:0,z:0},sample:{x:0,y:exploded?1.6:0,z:0}};for(const [k,p] of Object.entries(parts)){const o=offsets[k];p.position.set(exploded?o.x:0,exploded?o.y:0,exploded?o.z:0)}document.querySelector('#explode').classList.toggle('active',exploded);document.querySelector('#explode').textContent=exploded?'ASSEMBLED VIEW':'EXPLODED VIEW'};
+document.querySelector('#labels').onclick=()=>{labelsOn=!labelsOn;for(const n of Object.values(labelNodes))n.element.style.display=labelsOn?'block':'none';document.querySelector('#labels').textContent='LABELS: '+(labelsOn?'ON':'OFF')};
+document.querySelector('#reset').onclick=()=>{exploded=false;for(const p of Object.values(parts))p.position.set(0,0,0);camera.position.set(8,6.5,9);controls.target.set(0,.6,0);controls.autoRotate=true;document.querySelector('#auto').textContent='360° AUTO ROTATE: ON';document.querySelector('#auto').classList.add('active');document.querySelector('#explode').textContent='EXPLODED VIEW';document.querySelector('#explode').classList.remove('active');focus('film')};
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);labelRenderer.setSize(w,h)}window.addEventListener('resize',resize);resize();focus('film');
+let clock=0;function animate(){requestAnimationFrame(animate);clock+=.018;const p=filmMesh.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=filmBase[i*3],z=filmBase[i*3+2];p.array[i*3+1]=filmBase[i*3+1]+Math.sin(x*2.1+clock)*.045+Math.sin(z*2.5-clock*.7)*.025}p.needsUpdate=true;filmMesh.geometry.computeVertexNormals();filmEdge.geometry.dispose();filmEdge.geometry=new THREE.EdgesGeometry(filmMesh.geometry,15);controls.update();renderer.render(scene,camera);labelRenderer.render(scene,camera)}animate();
+</script>
+</body>
+</html>
