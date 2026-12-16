@@ -27,6 +27,12 @@ button:hover{border-color:var(--mint);background:#3c4855}button.active,.primary{
 footer{text-align:center;color:#909da8;font-size:10px;padding:0 15px 24px}
 .label3d{background:#171f29ed;border:1px solid #e7b96f;color:#fff0d6;border-radius:8px;padding:7px 9px;font:800 9px system-ui;letter-spacing:.08em;white-space:nowrap;box-shadow:0 0 18px #e7b96f55;pointer-events:none}
 @media(max-width:900px){main{grid-template-columns:1fr}.viewer{height:58vh;min-height:420px}.panel{min-height:0}.note{margin-top:16px}}
+
+.voice-guide{max-width:1100px;margin:0 auto 28px;padding:22px clamp(16px,3vw,30px);background:linear-gradient(145deg,#26323e,#171f29);border:1px solid #d9a85f66;border-radius:18px}
+.voice-guide h2{margin:0 0 8px;color:#f4d7a5;font-size:clamp(20px,3vw,28px)}
+.voice-guide p{color:#c5cdd4;font-size:13px;line-height:1.6;margin:0 0 14px}
+.voice-controls{display:flex;gap:9px;flex-wrap:wrap}.voice-controls button{border-color:#d9a85f;color:#fff2dc}.voice-controls button.primary{background:#d9a85f;color:#18212b}
+#voiceStatus{display:block;margin-top:12px;color:#e8c98f;font-size:12px}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -53,6 +59,19 @@ footer{text-align:center;color:#909da8;font-size:10px;padding:0 15px 24px}
 <div class="note"><b>Scientific qualification:</b> This is a design concept, not a tested product. Actual strength, moisture resistance, cushioning, biodegradation and food-contact suitability require experimental validation. The animated fibre film is illustrative and does not represent measured material behaviour.</div>
 </aside>
 </main>
+
+<section class="voice-guide" id="voiceGuide" aria-labelledby="voiceTitle">
+  <h2 id="voiceTitle">CELLUPACK — Project Voice Explanation</h2>
+  <p>Listen to the project overview in English or simple Tamil. Use pause, resume, and stop while listening. Voice availability depends on the browser and device.</p>
+  <div class="voice-controls">
+    <button class="primary" id="speakEnglish" type="button">▶ Listen in English</button>
+    <button class="primary" id="speakTamil" type="button">▶ தமிழில் கேட்க</button>
+    <button id="pauseVoice" type="button">Ⅱ Pause / Resume</button>
+    <button id="stopVoice" type="button">■ Stop</button>
+  </div>
+  <span id="voiceStatus" role="status" aria-live="polite">Choose a language to begin.</span>
+</section>
+
 <footer>CELLUPACK · STUDENT BIOTECHNOLOGY DESIGN CONCEPT · DRAG TO ORBIT · SCROLL TO ZOOM · TAP TO INSPECT</footer>
 <script type="module">
 import * as THREE from 'three';
@@ -137,5 +156,49 @@ document.querySelector('#reset').onclick=()=>{exploded=false;for(const p of Obje
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);labelRenderer.setSize(w,h)}window.addEventListener('resize',resize);resize();focus('film');
 let clock=0;function animate(){requestAnimationFrame(animate);clock+=.018;const p=filmMesh.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=filmBase[i*3],z=filmBase[i*3+2];p.array[i*3+1]=filmBase[i*3+1]+Math.sin(x*2.1+clock)*.045+Math.sin(z*2.5-clock*.7)*.025}p.needsUpdate=true;filmMesh.geometry.computeVertexNormals();filmEdge.geometry.dispose();filmEdge.geometry=new THREE.EdgesGeometry(filmMesh.geometry,15);controls.update();renderer.render(scene,camera);labelRenderer.render(scene,camera)}animate();
 </script>
+
+<script>
+(function(){
+  const status=document.getElementById('voiceStatus');
+  const synth=window.speechSynthesis;
+  const english=[["Introduction","Hello everyone. Welcome to CELLUPACK, a student biotechnology design concept. CELLUPACK explores a modular packaging system that proposes bacterial cellulose as a bio-based material."],["Problem statement","Conventional packaging can depend on materials that create long-term waste. This project explores a possible alternative material and a packaging design that can be adapted to different products."],["Proposed design","The concept combines a support base, an outer protective shell, a porous cushioning zone, an inner liner, and a product space. A separate translucent sheet represents the proposed bacterial cellulose film."],["Working concept","The outer structure provides the overall form. The base supports the package. The inner liner defines the product area, while the porous lattice represents a possible cushioning layer. The cellulose film is shown as a flexible sheet that could be explored for wrapping or lining."],["Applications","Potential areas for further study include protective packaging for small products, sample containers, and customized inserts. These are proposed applications, not validated uses."],["Advantages and limitations","The modular design can be resized and its components can be studied separately. However, bacterial cellulose can be sensitive to moisture, and its strength, cushioning performance, cost, durability, and product-contact suitability must be tested."],["Future scope and conclusion","Future work may evaluate mechanical strength, water resistance, impact protection, biodegradability, and safe product contact. CELLUPACK is currently a design concept. Thank you."]];
+  const tamil=[["அறிமுகம்","அனைவருக்கும் வணக்கம். இது CELLUPACK என்ற உயிரித் தொழில்நுட்ப மாணவர் வடிவமைப்புக் கருத்து. பாக்டீரியல் செல்லுலோஸ் என்ற உயிரி அடிப்படையிலான பொருளைப் பயன்படுத்தி, பல வகைப் பொருட்களுக்கு ஏற்ற பேக்கேஜிங் அமைப்பை ஆராய்வதே இந்தத் திட்டத்தின் நோக்கம்."],["பிரச்சினை","வழக்கமான பேக்கேஜிங் பொருட்கள் நீண்ட காலக் கழிவுகளை உருவாக்கக்கூடும். அதற்கு மாற்றாகப் பயன்படுத்தக்கூடிய ஒரு பொருளையும், தேவைக்கேற்ப மாற்றக்கூடிய பேக்கேஜிங் வடிவமைப்பையும் இந்தத் திட்டம் ஆராய்கிறது."],["வடிவமைப்பு","இந்த மாதிரியில் அடிப்பகுதி, வெளிப்புறப் பாதுகாப்புச் சட்டகம், துளைகள் கொண்ட குஷனிங் பகுதி, உட்புற லைனர், மற்றும் பொருளை வைக்கும் இடம் ஆகியவை உள்ளன. தனியாகக் காட்டப்படும் மெல்லிய தாள், பாக்டீரியல் செல்லுலோஸ் படலத்தைக் குறிக்கிறது."],["செயல்படும் கருத்து","வெளிப்புற அமைப்பு பேக்கேஜிங்கின் வடிவத்தை வழங்குகிறது. அடிப்பகுதி ஆதரவு தருகிறது. உட்புற லைனர் பொருளை வைக்கும் இடத்தை உருவாக்குகிறது. துளைகள் கொண்ட அமைப்பு குஷனிங் அடுக்குக்கான ஒரு கருத்து மாதிரி. செல்லுலோஸ் படலம், சுற்றுவதற்கோ உட்புற அடுக்காகப் பயன்படுத்துவதற்கோ ஆராயக்கூடிய மெல்லிய தாளைக் குறிக்கிறது."],["பயன்பாடுகள்","சிறிய பொருட்கள், மாதிரி கொள்கலன்கள், மற்றும் தேவைக்கேற்ப வடிவமைக்கப்படும் பேக்கேஜிங் உள் அமைப்புகள் போன்றவற்றில் இதன் சாத்தியமான பயன்பாடுகளை ஆராயலாம். இவை முன்மொழியப்பட்ட பயன்பாடுகள் மட்டுமே; இன்னும் சோதனை மூலம் உறுதிப்படுத்தப்படவில்லை."],["நன்மைகள் மற்றும் வரம்புகள்","இந்த மாடுலர் வடிவமைப்பை வெவ்வேறு அளவுகளுக்கு மாற்றலாம். ஒவ்வொரு பகுதியையும் தனித்தனியாக ஆய்வு செய்யலாம். ஆனால் பாக்டீரியல் செல்லுலோஸ் ஈரப்பதத்தால் பாதிக்கப்படலாம். அதன் வலிமை, குஷனிங் திறன், செலவு, நீடித்த தன்மை, மற்றும் பொருளுடன் நேரடித் தொடர்புக்கான பாதுகாப்பு ஆகியவை சோதிக்கப்பட வேண்டும்."],["எதிர்கால ஆய்வு மற்றும் முடிவு","எதிர்காலத்தில் இயந்திர வலிமை, நீர் எதிர்ப்பு, தாக்கத்திலிருந்து பாதுகாப்பு, மக்கும் தன்மை, மற்றும் பொருளுடன் தொடர்புடைய பாதுகாப்பு ஆகியவற்றைச் சோதிக்கலாம். தற்போது CELLUPACK ஒரு வடிவமைப்புக் கருத்து மாதிரி மட்டுமே. நன்றி."]];
+  let queue=[],index=0,active=false;
+  function chooseVoice(lang){
+    const voices=synth.getVoices();
+    return voices.find(v=>v.lang.toLowerCase()===lang.toLowerCase()) ||
+      voices.find(v=>v.lang.toLowerCase().startsWith(lang.toLowerCase().split('-')[0])) || null;
+  }
+  function speakNext(){
+    if(!active || index>=queue.length){active=false;status.textContent='Explanation completed. / விளக்கம் முடிந்தது.';return;}
+    const item=queue[index++];
+    const u=new SpeechSynthesisUtterance(item[1]);
+    u.lang=item[2];u.rate=item[2]==='ta-IN'?0.88:0.94;u.pitch=1;
+    const v=chooseVoice(item[2]);if(v)u.voice=v;
+    status.textContent=item[0]+' — '+(item[2]==='ta-IN'?'தமிழ்':'English');
+    u.onend=speakNext;
+    u.onerror=function(){active=false;status.textContent='Voice unavailable on this browser/device. / இந்த browser-ல் voice கிடைக்கவில்லை.';};
+    synth.speak(u);
+  }
+  function start(list,lang){
+    if(!('speechSynthesis' in window)){status.textContent='Text-to-speech is not supported in this browser.';return;}
+    synth.cancel();queue=list.map(x=>[x[0],x[1],lang]);index=0;active=true;
+    setTimeout(speakNext,120);
+  }
+  document.getElementById('speakEnglish').addEventListener('click',()=>start(english,'en-US'));
+  document.getElementById('speakTamil').addEventListener('click',()=>start(tamil,'ta-IN'));
+  document.getElementById('pauseVoice').addEventListener('click',()=>{
+    if(!('speechSynthesis' in window))return;
+    if(synth.speaking && !synth.paused){synth.pause();status.textContent='Paused / இடைநிறுத்தப்பட்டது';}
+    else if(synth.paused){synth.resume();status.textContent='Resumed / மீண்டும் தொடர்கிறது';}
+  });
+  document.getElementById('stopVoice').addEventListener('click',()=>{
+    if('speechSynthesis' in window)synth.cancel();
+    active=false;status.textContent='Stopped / நிறுத்தப்பட்டது';
+  });
+  if('speechSynthesis' in window)synth.getVoices();
+})();
+</script>
+
 </body>
 </html>
