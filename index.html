@@ -10,6 +10,7 @@
 header{padding:20px clamp(16px,4vw,46px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid #24423e}
 .brand{font-size:25px;font-weight:900;letter-spacing:.17em}.brand span{color:var(--gold)}.sub{font-size:10px;letter-spacing:.22em;color:#c0c7cd;margin-top:5px;font-weight:800}
 .status{border:1px solid #38675c;color:var(--mint);padding:8px 12px;border-radius:30px;font-size:10px;letter-spacing:.14em;font-weight:800}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}.creator{font-size:11px;line-height:1.45;color:#c5cdd4;letter-spacing:.02em}.creator strong{color:#f4d7a5;font-weight:850}.creator span{display:block;color:#9fb0bc;font-size:10px;letter-spacing:.08em;text-transform:uppercase}@media(max-width:600px){.header-right{align-items:flex-start;text-align:left;width:100%}}
 main{max-width:1600px;margin:auto;padding:18px clamp(12px,2.5vw,34px) 30px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.75fr);gap:18px}
 .viewer{height:min(78vh,820px);min-height:560px;position:relative;border:1px solid #31524c;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#35414b,#151e28 72%);box-shadow:0 25px 80px #0008}
 #scene{width:100%;height:100%;display:block}.viewtag{position:absolute;z-index:4;top:18px;left:18px;background:#071b1bdc;border:1px solid #3c6559;border-radius:12px;padding:10px 13px;font-size:10px;letter-spacing:.13em;color:#c6e9d9;font-weight:800;pointer-events:none}
@@ -25,7 +26,7 @@ button:hover{border-color:var(--mint);background:#3c4855}button.active,.primary{
 .legend{display:flex;gap:12px;flex-wrap:wrap;color:#a9c4b8;font-size:10px;margin:15px 0}.swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .note{border-top:1px solid #31524c;margin-top:18px;padding-top:13px;color:#aeb7bf;font-size:10px;line-height:1.6}
 footer{text-align:center;color:#909da8;font-size:10px;padding:0 15px 24px}
-.label3d{background:#171f29ed;border:1px solid #e7b96f;color:#fff0d6;border-radius:8px;padding:7px 9px;font:800 9px system-ui;letter-spacing:.08em;white-space:nowrap;box-shadow:0 0 18px #e7b96f55;pointer-events:none}
+.label3d{background:#171f29ed;border:1px solid #e7b96f;color:#fff0d6;border-radius:6px;padding:4px 6px;font:800 7px system-ui;letter-spacing:.05em;white-space:nowrap;box-shadow:0 0 12px #e7b96f44;pointer-events:none}
 @media(max-width:900px){main{grid-template-columns:1fr}.viewer{height:58vh;min-height:420px}.panel{min-height:0}.note{margin-top:16px}}
 
 .voice-guide{max-width:1100px;margin:0 auto 28px;padding:22px clamp(16px,3vw,30px);background:linear-gradient(145deg,#26323e,#171f29);border:1px solid #d9a85f66;border-radius:18px}
@@ -37,7 +38,7 @@ footer{text-align:center;color:#909da8;font-size:10px;padding:0 15px 24px}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div><div class="brand">CELLU<span>PACK</span></div><div class="sub">BACTERIAL CELLULOSE · ADVANCED PACKAGING CONCEPT</div></div><div class="status">INTERACTIVE 3D ENGINEERING PRESENTATION</div></header>
+<header><div><div class="brand">CELLU<span>PACK</span></div><div class="sub">BACTERIAL CELLULOSE · ADVANCED PACKAGING CONCEPT</div></div><div class="header-right"><div class="status">INTERACTIVE 3D ENGINEERING PRESENTATION</div><div class="creator">Created by <strong>Mohammed Sheik Abdulla A</strong><span>Sethu Institute of Technology</span></div></div></header>
 <main>
 <section class="viewer"><canvas id="scene"></canvas><div class="viewtag">360° PRODUCT VIEW&nbsp; / &nbsp;SELECT A COMPONENT</div><div class="hud"><button id="auto" class="active">360° AUTO ROTATE: ON</button><button id="explode">EXPLODED VIEW</button><button id="labels">LABELS: ON</button><button id="reset" class="primary">RESET CAMERA</button></div></section>
 <aside class="panel">
