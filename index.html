@@ -36,7 +36,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
 const canvas=document.querySelector('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x202426);
-const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(8,6.5,9);
+const camera=new THREE.PerspectiveCamera(43,1,.1,120);camera.position.set(13,10,21);
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
 const labelRenderer=new CSS2DRenderer();labelRenderer.domElement.style.position='absolute';labelRenderer.domElement.style.inset='0';labelRenderer.domElement.style.pointerEvents='none';canvas.parentElement.appendChild(labelRenderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.6,0);controls.enableDamping=true;controls.dampingFactor=.055;controls.enableRotate=true;controls.autoRotate=true;controls.autoRotateSpeed=1.25;controls.minDistance=3.2;controls.maxDistance=19;controls.maxPolarAngle=Math.PI*.48;
@@ -71,11 +71,11 @@ for(let x=-2.05;x<=2.06;x+=.42){for(let z=-1.45;z<=1.46;z+=.42){if(Math.hypot(x,
 // Inner liner, formed as a shallow tray with a distinct finish
 const liner=group('liner');add(liner,new THREE.BoxGeometry(4.25,.11,3.05),matLiner,0,.31,0,'liner');for(const [x,z,sx,sz] of [[0,-1.5,4.3,.11],[0,1.5,4.3,.11],[-2.1,0,.11,3],[2.1,0,.11,3]])add(liner,new THREE.BoxGeometry(sx,.34,sz),matLiner,x,.48,z,'liner');
 // Sample item as a premium glass-like cylinder
-const sample=group('sample');add(sample,new THREE.CylinderGeometry(.48,.48,1.08,64),matSample,0,1.0,0,'sample');add(sample,new THREE.CylinderGeometry(.5,.5,.12,64),material(0xf0dcae,.22,.4),0,1.58,0,'sample');add(sample,new THREE.TorusGeometry(.49,.025,10,64),material(0x8e7448,.25,.7),0,1.48,0,'sample');
+const sample=group('sample');add(sample,new THREE.CylinderGeometry(.48,.48,.78,64),matSample,0,.83,0,'sample');add(sample,new THREE.CylinderGeometry(.5,.5,.10,64),material(0xf0dcae,.22,.4),0,1.27,0,'sample');add(sample,new THREE.TorusGeometry(.49,.025,10,64),material(0x8e7448,.25,.7),0,1.33,0,'sample');
 // Cellulose: visibly separate, translucent thin membrane with fine fibril network and folded sample swatch
 const film=group('film');
-const filmGeo=new THREE.PlaneGeometry(3.25,2.25,42,30);filmGeo.rotateX(-Math.PI/2);
-const filmMesh=add(film,filmGeo,matFilm,-4.1,1.0,0,'film');
+const filmGeo=new THREE.PlaneGeometry(5.05,3.55,42,30);filmGeo.rotateX(-Math.PI/2);
+const filmMesh=add(film,filmGeo,matFilm,0,0,0,'film');film.position.set(0,1.52,0);
  // Subtle cellulose micro-fibre texture: procedural visual texture, not a measured specimen scan.
  const fibreCanvas=document.createElement('canvas');fibreCanvas.width=1024;fibreCanvas.height=768;
  const fx=fibreCanvas.getContext('2d');fx.fillStyle='#d8d4c5';fx.fillRect(0,0,1024,768);
@@ -127,12 +127,12 @@ for(let i=0;i<24;i++){
   if(!materials.culture)materials.culture=[];materials.culture.push(dot);
 }
 // Separate translucent bacterial-cellulose cover layer above the Petri-plate lid.
-const bcCover=group('bcCover');
+const bcCover=group('bcCover');petri.position.set(7,0,0);culture.position.set(7,0,0);bcCover.position.set(7,0,0);
 const bcCoverMat=material(0xd8d4c5,.78,0,{transparent:true,opacity:.62,side:THREE.DoubleSide,depthWrite:false});
 add(bcCover,new THREE.CylinderGeometry(1.43,1.43,.035,80),bcCoverMat,0,3.36,0,'bcCover');
 add(bcCover,new THREE.TorusGeometry(1.42,.025,10,80),material(0xd8f2e9,.2,.1),0,3.38,0,'bcCover');
 // Labels anchored to each component
-const labelSpecs={film:['01  BC FILM + AgNP VISUAL',-4.1,2.05,0],petri:['07  PETRI PLATE',0,3.55,0],culture:['08  CULTURE SAMPLE (ILLUSTRATIVE)',0,2.92,0],bcCover:['09  BACTERIAL CELLULOSE COVER',0,3.75,0],shell:['02  OUTER SHELL',0,1.75,2.12],base:['03  SUPPORT BASE',0,-.02,2.25],cushion:['04  POROUS CUSHION',1.55,.82,-1.15],liner:['05  INNER LINER',-1.5,.72,1.2],sample:['06  PRODUCT SAMPLE',0,2.05,0]};
+const labelSpecs={film:['01  BC FILM + AgNP VISUAL',0,.16,0],petri:['07  PETRI PLATE',0,3.55,0],culture:['08  CULTURE SAMPLE (ILLUSTRATIVE)',0,2.92,0],bcCover:['09  BACTERIAL CELLULOSE COVER',0,3.75,0],shell:['02  OUTER SHELL',0,1.75,2.12],base:['03  SUPPORT BASE',0,-.02,2.25],cushion:['04  POROUS CUSHION',1.55,.82,-1.15],liner:['05  INNER LINER',-1.5,.72,1.2],sample:['06  PRODUCT SAMPLE',0,2.05,0]};
 const labelNodes={};for(const [key,s] of Object.entries(labelSpecs)){const el=document.createElement('div');el.className='label3d';el.textContent=s[0];const obj=new CSS2DObject(el);obj.position.set(s[1],s[2],s[3]);parts[key].add(obj);labelNodes[key]=obj;el.style.display='none'}
 const info={
 film:['BACTERIAL CELLULOSE + AgNP CONCEPT','A separate bacterial-cellulose sheet is shown with tiny silver-coloured dots to represent a proposed silver-nanoparticle composite concept. The dots are illustrative 3D graphics only; they do not represent a real coating or measured nanoparticle distribution.',['Research reports antibacterial activity in some bacterial-cellulose / silver-nanoparticle composite films.','This model does not prove Petri-plate contamination prevention or sterility; those claims require independent validation.']],
@@ -167,7 +167,7 @@ function focus(key){
   const box=new THREE.Box3().setFromObject(parts[key]);
   const center=box.getCenter(new THREE.Vector3());
   const size=box.getSize(new THREE.Vector3());
-  const dist=Math.max(size.x,size.y,size.z,1)*1.65+1.2;
+  const dist=Math.max(size.x,size.y,size.z,1)*1.85+1.6;
   const direction=new THREE.Vector3(1,.62,1).normalize();
   const endPos=center.clone().add(direction.multiplyScalar(dist));
   const startPos=camera.position.clone();
@@ -193,7 +193,7 @@ document.getElementById('rotate').addEventListener('click',()=>{controls.autoRot
 document.getElementById('xray').addEventListener('click',()=>setXray(!xrayOn));
 document.getElementById('explode').addEventListener('click',()=>setExploded(!exploded));
 document.getElementById('labels').addEventListener('click',()=>{labelsOn=!labelsOn;for(const [k,n] of Object.entries(labelNodes))n.element.style.display=labelsOn&&selected===k?'block':'none';document.getElementById('labels').classList.toggle('active',labelsOn)});
-document.getElementById('reset').addEventListener('click',()=>{setExploded(false);setXray(false);selected=null;labelsOn=false;for(const n of Object.values(labelNodes))n.element.style.display='none';document.getElementById('explain').style.display='none';controls.target.set(-.65,1.25,0);camera.position.set(10.8,8,13.5);controls.autoRotate=true;controls.update();document.getElementById('rotate').textContent='360° ROTATE: ON';document.getElementById('rotate').classList.add('active');document.getElementById('labels').classList.remove('active')});
+document.getElementById('reset').addEventListener('click',()=>{setExploded(false);setXray(false);selected=null;labelsOn=false;for(const n of Object.values(labelNodes))n.element.style.display='none';document.getElementById('explain').style.display='none';controls.target.set(2.5,1.15,0);camera.position.set(13,10,21);controls.autoRotate=true;controls.update();document.getElementById('rotate').textContent='360° ROTATE: ON';document.getElementById('rotate').classList.add('active');document.getElementById('labels').classList.remove('active')});
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
 canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
 canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)return;const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(clickable,false);if(hits.length){const key=hits[0].object.userData.part;if(key)focus(key)}down=null});
