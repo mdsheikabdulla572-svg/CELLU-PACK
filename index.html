@@ -5,75 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CELLUPACK | Professional 3D Product Explorer</title>
 <style>
-:root{--bg:#111820;--panel:#202a35;--line:#465361;--mint:#e7b96f;--text:#f4f1eb;--muted:#b8c0c7;--gold:#d9a85f}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#35414b 0,#18212b 48%,#10161e 100%);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
-header{padding:20px clamp(16px,4vw,46px);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid #24423e}
-.brand{font-size:25px;font-weight:900;letter-spacing:.17em}.brand span{color:var(--gold)}.sub{font-size:10px;letter-spacing:.22em;color:#c0c7cd;margin-top:5px;font-weight:800}
-.status{border:1px solid #38675c;color:var(--mint);padding:8px 12px;border-radius:30px;font-size:10px;letter-spacing:.14em;font-weight:800}
-.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}.creator{font-size:11px;line-height:1.45;color:#c5cdd4;letter-spacing:.02em}.creator strong{color:#f4d7a5;font-weight:850}.creator span{display:block;color:#9fb0bc;font-size:10px;letter-spacing:.08em;text-transform:uppercase}@media(max-width:600px){.header-right{align-items:flex-start;text-align:left;width:100%}}
-main{max-width:1600px;margin:auto;padding:18px clamp(12px,2.5vw,34px) 30px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,.7fr);gap:16px}
-.viewer{height:min(88vh,980px);min-height:680px;position:relative;border:1px solid #31524c;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#35414b,#151e28 72%);box-shadow:0 25px 80px #0008}
-#scene{width:100%;height:100%;display:block}.viewtag{position:absolute;z-index:4;top:18px;left:18px;background:#071b1bdc;border:1px solid #3c6559;border-radius:12px;padding:10px 13px;font-size:10px;letter-spacing:.13em;color:#c6e9d9;font-weight:800;pointer-events:none}
-.hud{position:absolute;bottom:16px;left:16px;right:16px;display:flex;gap:8px;flex-wrap:wrap;z-index:5}
-button{border:1px solid #456c61;background:#293542;color:#f4f1eb;padding:10px 13px;border-radius:10px;font-weight:750;font-size:12px;cursor:pointer;transition:.2s}
-button:hover{border-color:var(--mint);background:#3c4855}button.active,.primary{background:#8af0c1;color:#06221a;border-color:#e7b96f}
-.panel{background:linear-gradient(160deg,#283440,#1b242e);border:1px solid #536170;border-radius:22px;padding:22px;min-height:560px;box-shadow:0 20px 60px #0005}
-.kicker{font-size:10px;letter-spacing:.2em;color:var(--mint);font-weight:900}.panel h1{font-size:clamp(24px,3vw,36px);line-height:1.05;margin:10px 0 12px}.intro{font-size:13px;color:#c3cbd1;line-height:1.6}
-.chips{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0 22px}.chip{font-size:9px;letter-spacing:.1em;border:1px solid #31564e;color:#b7ddce;border-radius:30px;padding:7px 9px}
-.selection{border-top:1px solid #31524c;padding-top:17px;margin-top:8px}.selection h2{font-size:19px;margin:8px 0}.selection p{font-size:13px;color:#d1d5d9;line-height:1.6;min-height:58px}
-.advantages{background:#18222c;border:1px solid #465361;border-radius:14px;padding:14px;margin:13px 0}.advantages strong{font-size:10px;letter-spacing:.16em;color:var(--mint)}.advantages ul{padding-left:18px;margin:8px 0 0;color:#e5e8ea;font-size:12px;line-height:1.55}.advantages li{margin:6px 0}
-.parts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.parts button{text-align:left;min-height:48px;line-height:1.35}.parts button small{display:block;color:#9dbbb0;font-size:9px;margin-top:3px}.parts button.active small{color:#174a39}
-.legend{display:flex;gap:12px;flex-wrap:wrap;color:#a9c4b8;font-size:10px;margin:15px 0}.swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
-.note{border-top:1px solid #31524c;margin-top:18px;padding-top:13px;color:#aeb7bf;font-size:10px;line-height:1.6}
-footer{text-align:center;color:#909da8;font-size:10px;padding:0 15px 24px}
-.label3d{background:#171f29ed;border:1px solid #e7b96f;color:#fff0d6;border-radius:6px;padding:4px 6px;font:800 7px system-ui;letter-spacing:.05em;white-space:nowrap;box-shadow:0 0 12px #e7b96f44;pointer-events:none}
-@media(max-width:900px){main{grid-template-columns:1fr;gap:14px}.viewer{height:76vh;min-height:560px;max-height:900px}.panel{min-height:0}.note{margin-top:16px}}@media(max-width:600px){main{padding:12px 10px 24px}.viewer{height:78vh;min-height:540px;border-radius:16px}.viewtag{top:12px;left:12px;font-size:10px}.hud{left:10px;right:10px;bottom:10px}.hud button{padding:9px 10px;font-size:11px}}
-
-.voice-guide{max-width:1100px;margin:0 auto 28px;padding:22px clamp(16px,3vw,30px);background:linear-gradient(145deg,#26323e,#171f29);border:1px solid #d9a85f66;border-radius:18px}
-.voice-guide h2{margin:0 0 8px;color:#f4d7a5;font-size:clamp(20px,3vw,28px)}
-.voice-guide p{color:#c5cdd4;font-size:13px;line-height:1.6;margin:0 0 14px}
-.voice-controls{display:flex;gap:9px;flex-wrap:wrap}.voice-controls button{border-color:#d9a85f;color:#fff2dc}.voice-controls button.primary{background:#d9a85f;color:#18212b}
-#voiceStatus{display:block;margin-top:12px;color:#e8c98f;font-size:12px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111820;color:#f4f1eb;font-family:Arial,system-ui,sans-serif}
+header{position:absolute;z-index:10;top:0;left:0;padding:10px 16px;pointer-events:none;background:linear-gradient(90deg,#111820dd,transparent)}
+.brand{font-size:18px;font-weight:800;letter-spacing:.12em}.brand span{color:#d9a85f}.sub{font-size:9px;color:#c0c7cd;letter-spacing:.1em;margin-top:3px}
+main{width:100%;height:100%;margin:0;padding:0;display:block}
+.viewer{position:absolute;inset:0;width:100%;height:100%;min-height:0;border:0;border-radius:0;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#35414b,#151e28 76%)}
+#scene{width:100%;height:100%;display:block}
+.viewtag{position:absolute;top:12px;right:14px;background:#071b1bdc;border:1px solid #3c6559;border-radius:7px;padding:6px 9px;font-size:9px;letter-spacing:.08em;color:#c6e9d9;pointer-events:none}
+.hud{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:96%;z-index:5}
+button{border:1px solid #64727f;background:#202b36eF;color:#f4f1eb;padding:8px 11px;border-radius:7px;font-weight:650;font-size:10px;cursor:pointer}
+button.active,.primary{background:#d9a85f;color:#18212b;border-color:#f0d5a4}
+.label3d{background:#111820d9;border:1px solid #d9a85f;color:#fff0d6;border-radius:4px;padding:3px 5px;font:700 8px Arial;white-space:nowrap;pointer-events:none}
+@media(max-width:600px){.brand{font-size:16px}.sub{font-size:8px}.hud{bottom:9px;gap:5px}.hud button{padding:8px 9px;font-size:9px}.viewtag{top:10px;right:9px;font-size:8px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<header><div><div class="brand">CELLU<span>PACK</span></div><div class="sub">BACTERIAL CELLULOSE · ADVANCED PACKAGING CONCEPT</div></div><div class="header-right"><div class="status">INTERACTIVE 3D ENGINEERING PRESENTATION</div><div class="creator">Created by <strong>MOHAMMED SHEIK ABDULLAH A</strong><span>/ Department of Biotechnology</span><span>Sethu Institute of Technology</span></div></div></header>
-<main>
-<section class="viewer"><canvas id="scene"></canvas><div class="viewtag">360° PRODUCT VIEW&nbsp; / &nbsp;SELECT A COMPONENT</div><div class="hud"><button id="auto" class="active">360° AUTO ROTATE: ON</button><button id="explode">EXPLODED VIEW</button><button id="labels">LABELS: ON</button><button id="reset" class="primary">RESET CAMERA</button></div></section>
-<aside class="panel">
-<div class="kicker">DESIGN OVERVIEW / 01</div><h1>Protective packaging, reimagined.</h1>
-<p class="intro">CELLUPACK is a modular packaging concept using bacterial cellulose as a proposed bio-based material. Select any illuminated component in the 3D model or use the component list to inspect its design role.</p>
-<div class="chips"><span class="chip">BIO-BASED MATERIAL</span><span class="chip">MODULAR STRUCTURE</span><span class="chip">3D CONCEPT</span></div>
-<div class="legend"><span><i class="swatch" style="background:#8ee7bd"></i>Cellulose film</span><span><i class="swatch" style="background:#c9d2dc"></i>AgNP visual markers</span><span><i class="swatch" style="background:#d8bd81"></i>Sample object</span><span><i class="swatch" style="background:#5cbbd0"></i>Cushion structure</span></div>
-<div class="selection"><div class="kicker">SELECTED COMPONENT</div><h2 id="partTitle">CELLUPACK ASSEMBLY</h2><p id="partDesc">Choose a component to highlight it in the model and view its purpose and proposed advantages.</p></div>
-<div class="advantages"><strong>DESIGN ADVANTAGES</strong><ul id="partPoints"><li>Layered architecture separates support, cushioning and product space.</li><li>Components can be adapted to different package dimensions.</li></ul></div>
-<div class="kicker">COMPONENT INDEX</div>
-<div class="parts">
-<button data-part="film">01 · Cellulose film<small>Visible translucent fibre membrane</small></button>
-<button data-part="shell">02 · Outer shell<small>Form and enclosure</small></button>
-<button data-part="base">03 · Support base<small>Structural foundation</small></button>
-<button data-part="cushion">04 · Cushion lattice<small>Porous protective zone</small></button>
-<button data-part="liner">05 · Inner liner<small>Product-contact insert</small></button>
-<button data-part="sample">06 · Product sample<small>Illustrative packed item</small></button>\n<button data-part="petri">07 · Petri plate<small>Separate dish and lid</small></button>\n<button data-part="culture">08 · Culture sample<small>Generic illustration · name placeholder</small></button>\n<button data-part="bcCover">09 · BC cover layer<small>Separate translucent cellulose concept</small></button>
-</div>
-<div class="note"><b>Scientific qualification:</b> Silver-coloured dots on the cellulose sheet are illustrative AgNP markers only, not a real nanoparticle coating. This is a design concept, not a tested product. Actual strength, moisture resistance, cushioning, biodegradation and food-contact suitability require experimental validation. The animated fibre film is illustrative and does not represent measured material behaviour.</div>
-</aside>
-</main>
+<header><div><div class="brand">CELLU<span>PACK</span></div><div class="sub">BACTERIAL CELLULOSE PACKAGING MODEL</div></div></header>
+<main><section class="viewer"><canvas id="scene"></canvas><div class="viewtag">3D MODEL · DRAG TO ROTATE · PINCH TO ZOOM</div><div class="hud"><button id="auto" class="active">360° ROTATE</button><button id="explode">EXPLODE</button><button id="labels">LABELS</button><button id="reset" class="primary">RESET VIEW</button></div></section></main>
 
-<section class="voice-guide" id="voiceGuide" aria-labelledby="voiceTitle">
-  <h2 id="voiceTitle">CELLUPACK — Project Voice Explanation</h2>
-  <p>Listen to the project overview in English or simple Tamil. Use pause, resume, and stop while listening. Voice availability depends on the browser and device.</p>
-  <div class="voice-controls">
-    <button class="primary" id="speakEnglish" type="button">▶ Listen in English</button>
-    <button class="primary" id="speakTamil" type="button">▶ தமிழில் கேட்க</button>
-    <button id="pauseVoice" type="button">Ⅱ Pause / Resume</button>
-    <button id="stopVoice" type="button">■ Stop</button>
-  </div>
-  <span id="voiceStatus" role="status" aria-live="polite">Choose a language to begin.</span>
-</section>
 
-<footer>CELLUPACK · STUDENT BIOTECHNOLOGY DESIGN CONCEPT · DRAG TO ORBIT · SCROLL TO ZOOM · TAP TO INSPECT</footer>
+
+
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -199,7 +152,7 @@ document.querySelector('#auto').onclick=()=>{controls.autoRotate=!controls.autoR
 document.querySelector('#explode').onclick=()=>{exploded=!exploded;const offsets={film:{x:-.5,y:.4,z:0},petri:{x:0,y:exploded?0:0,z:0},culture:{x:0,y:exploded?.55:0,z:0},bcCover:{x:0,y:exploded?1.05:0,z:0},shell:{x:0,y:exploded?1.35:0,z:0},base:{x:0,y:0,z:0},cushion:{x:0,y:exploded?.55:0,z:0},liner:{x:0,y:exploded?.9:0,z:0},sample:{x:0,y:exploded?1.6:0,z:0}};for(const [k,p] of Object.entries(parts)){const o=offsets[k];p.position.set(exploded?o.x:0,exploded?o.y:0,exploded?o.z:0)}document.querySelector('#explode').classList.toggle('active',exploded);document.querySelector('#explode').textContent=exploded?'ASSEMBLED VIEW':'EXPLODED VIEW'};
 document.querySelector('#labels').onclick=()=>{labelsOn=!labelsOn;for(const n of Object.values(labelNodes))n.element.style.display=labelsOn?'block':'none';document.querySelector('#labels').textContent='LABELS: '+(labelsOn?'ON':'OFF')};
 document.querySelector('#reset').onclick=()=>{exploded=false;for(const p of Object.values(parts))p.position.set(0,0,0);camera.position.set(8,6.5,9);controls.target.set(0,.6,0);controls.autoRotate=true;document.querySelector('#auto').textContent='360° AUTO ROTATE: ON';document.querySelector('#auto').classList.add('active');document.querySelector('#explode').textContent='EXPLODED VIEW';document.querySelector('#explode').classList.remove('active');focus('film')};
-function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);labelRenderer.setSize(w,h)}window.addEventListener('resize',resize);resize();focus('petri');
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);labelRenderer.setSize(w,h)}window.addEventListener('resize',resize);resize();controls.target.set(-0.65,1.25,0);camera.position.set(10.8,8.0,13.5);controls.update();
 let clock=0;function animate(){requestAnimationFrame(animate);clock+=.018;const p=filmMesh.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=filmBase[i*3],z=filmBase[i*3+2];p.array[i*3+1]=filmBase[i*3+1]+Math.sin(x*2.1+clock)*.045+Math.sin(z*2.5-clock*.7)*.025}p.needsUpdate=true;filmMesh.geometry.computeVertexNormals();filmEdge.geometry.dispose();filmEdge.geometry=new THREE.EdgesGeometry(filmMesh.geometry,15);controls.update();renderer.render(scene,camera);labelRenderer.render(scene,camera)}animate();
 </script>
 
