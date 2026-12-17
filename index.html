@@ -45,7 +45,7 @@ footer{text-align:center;color:#909da8;font-size:10px;padding:0 15px 24px}
 <div class="kicker">DESIGN OVERVIEW / 01</div><h1>Protective packaging, reimagined.</h1>
 <p class="intro">CELLUPACK is a modular packaging concept using bacterial cellulose as a proposed bio-based material. Select any illuminated component in the 3D model or use the component list to inspect its design role.</p>
 <div class="chips"><span class="chip">BIO-BASED MATERIAL</span><span class="chip">MODULAR STRUCTURE</span><span class="chip">3D CONCEPT</span></div>
-<div class="legend"><span><i class="swatch" style="background:#8ee7bd"></i>Cellulose film</span><span><i class="swatch" style="background:#d8bd81"></i>Sample object</span><span><i class="swatch" style="background:#5cbbd0"></i>Cushion structure</span></div>
+<div class="legend"><span><i class="swatch" style="background:#8ee7bd"></i>Cellulose film</span><span><i class="swatch" style="background:#c9d2dc"></i>AgNP visual markers</span><span><i class="swatch" style="background:#d8bd81"></i>Sample object</span><span><i class="swatch" style="background:#5cbbd0"></i>Cushion structure</span></div>
 <div class="selection"><div class="kicker">SELECTED COMPONENT</div><h2 id="partTitle">CELLUPACK ASSEMBLY</h2><p id="partDesc">Choose a component to highlight it in the model and view its purpose and proposed advantages.</p></div>
 <div class="advantages"><strong>DESIGN ADVANTAGES</strong><ul id="partPoints"><li>Layered architecture separates support, cushioning and product space.</li><li>Components can be adapted to different package dimensions.</li></ul></div>
 <div class="kicker">COMPONENT INDEX</div>
@@ -57,7 +57,7 @@ footer{text-align:center;color:#909da8;font-size:10px;padding:0 15px 24px}
 <button data-part="liner">05 · Inner liner<small>Product-contact insert</small></button>
 <button data-part="sample">06 · Product sample<small>Illustrative packed item</small></button>
 </div>
-<div class="note"><b>Scientific qualification:</b> This is a design concept, not a tested product. Actual strength, moisture resistance, cushioning, biodegradation and food-contact suitability require experimental validation. The animated fibre film is illustrative and does not represent measured material behaviour.</div>
+<div class="note"><b>Scientific qualification:</b> Silver-coloured dots on the cellulose sheet are illustrative AgNP markers only, not a real nanoparticle coating. This is a design concept, not a tested product. Actual strength, moisture resistance, cushioning, biodegradation and food-contact suitability require experimental validation. The animated fibre film is illustrative and does not represent measured material behaviour.</div>
 </aside>
 </main>
 
@@ -126,11 +126,26 @@ const fibres=new THREE.Group();film.add(fibres);
 for(let i=0;i<18;i++){const pts=[];for(let j=0;j<=30;j++){const x=-1.55+j*.103;const z=-1.02+i*.12+Math.sin(j*.42+i)*.025;pts.push(new THREE.Vector3(x,.012,z))}const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),fibrilMat);fibres.add(line)}
 for(let i=0;i<18;i++){const pts=[];for(let j=0;j<=24;j++){const z=-1.05+j*.087;const x=-1.55+i*.18+Math.sin(j*.38+i)*.028;pts.push(new THREE.Vector3(x,.016,z))}fibres.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),fibrilMat))}
 const filmEdge=new THREE.LineSegments(new THREE.EdgesGeometry(filmGeo,15),new THREE.LineBasicMaterial({color:0xf0c77f,transparent:true,opacity:1}));filmEdge.position.copy(filmMesh.position);film.add(filmEdge);
+// Illustrative silver-coloured AgNP particles on the separate cellulose sheet.
+// These dots are a visual concept only, not a fabricated or validated coating.
+const agnpGroup=new THREE.Group();film.add(agnpGroup);
+const agnpMat=material(0xc9d2dc,.16,.96,{metalness:.96,roughness:.16});
+for(let i=0;i<96;i++){
+  const col=i%12,row=Math.floor(i/12);
+  const x=-1.42+col*.255+Math.sin(i*2.17)*.035;
+  const z=-.88+row*.245+Math.cos(i*1.73)*.035;
+  const radius=.022+(i%4)*.004;
+  const particle=new THREE.Mesh(new THREE.SphereGeometry(radius,10,8),agnpMat);
+  particle.position.set(x,.055+Math.sin(x*2.1+clockSafe(i))*.008,z);
+  particle.castShadow=true;particle.userData.part='film';agnpGroup.add(particle);clickable.push(particle);
+  if(!materials.film)materials.film=[];materials.film.push(particle);
+}
+function clockSafe(i){return i*.13}
 // Labels anchored to each component
-const labelSpecs={film:['01  BACTERIAL CELLULOSE FILM',-4.1,2.05,0],shell:['02  OUTER SHELL',0,1.75,2.12],base:['03  SUPPORT BASE',0,-.02,2.25],cushion:['04  POROUS CUSHION',1.55,.82,-1.15],liner:['05  INNER LINER',-1.5,.72,1.2],sample:['06  PRODUCT SAMPLE',0,2.05,0]};
+const labelSpecs={film:['01  BC FILM + AgNP VISUAL',-4.1,2.05,0],shell:['02  OUTER SHELL',0,1.75,2.12],base:['03  SUPPORT BASE',0,-.02,2.25],cushion:['04  POROUS CUSHION',1.55,.82,-1.15],liner:['05  INNER LINER',-1.5,.72,1.2],sample:['06  PRODUCT SAMPLE',0,2.05,0]};
 const labelNodes={};for(const [key,s] of Object.entries(labelSpecs)){const el=document.createElement('div');el.className='label3d';el.textContent=s[0];const obj=new CSS2DObject(el);obj.position.set(s[1],s[2],s[3]);parts[key].add(obj);labelNodes[key]=obj}
 const info={
-film:['BACTERIAL CELLULOSE FILM','A separate, ultra-thin translucent membrane is shown outside the package so the proposed cellulose material is unmistakable. The fine network represents a conceptual view of cellulose nanofibre structure.',['A thin sheet can be designed to wrap, line or separate package components.','The visible fibre texture communicates the material identity more clearly than a solid box.']],
+film:['BACTERIAL CELLULOSE + AgNP CONCEPT','A separate bacterial-cellulose sheet is shown with tiny silver-coloured dots to represent a proposed silver-nanoparticle composite concept. The dots are illustrative 3D graphics only; they do not represent a real coating or measured nanoparticle distribution.',['Research reports antibacterial activity in some bacterial-cellulose / silver-nanoparticle composite films.','This model does not prove Petri-plate contamination prevention or sterility; those claims require independent validation.']],
 shell:['OUTER PROTECTIVE SHELL','A rigid-form enclosure concept that surrounds the internal packaging layers.',['Defines the package geometry and helps keep the assembly together.','The rail-based design can be resized for different product formats.']],
 base:['STRUCTURAL SUPPORT BASE','The broad lower platform acts as the foundation for the package assembly.',['Provides a stable platform for the inner liner and sample.','A flat base geometry is straightforward to adapt to different dimensions.']],
 cushion:['POROUS CUSHIONING LATTICE','The open-cell lattice represents a proposed cushioning zone around the sample.',['Creates spacing between the product and outer structure.','The lattice geometry can be tuned, but impact performance must be tested.']],
