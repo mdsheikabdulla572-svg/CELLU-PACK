@@ -137,45 +137,42 @@ bcCover:['BACTERIAL CELLULOSE COVER','A separate translucent layer represents a 
 let selected=null,exploded=false,labelsOn=true;
 const glow=new THREE.PointLight(0xffd28a,0,10);scene.add(glow);
 function focus(key){
-selected=key;
-for(const [name,node] of Object.entries(labelNodes)){
-  node.element.style.display=(labelsOn && name===key)?'block':'none';
-}
-for(const [name,arr] of Object.entries(materials)){
-  for(const o of arr){
-    const mats=Array.isArray(o.material)?o.material:[o.material];
-    for(const m of mats){if(m&&m.emissive){m.emissive.setHex(name===key?0xffbd55:0x000000);m.emissiveIntensity=name===key?1.8:0}}
-    o.scale.setScalar(name===key?1.025:1);
+  if(!parts[key]) return;
+  selected=key;
+  for(const node of Object.values(labelNodes)) node.element.style.display='none';
+  for(const [name,arr] of Object.entries(materials)){
+    for(const o of arr){
+      const mats=Array.isArray(o.material)?o.material:[o.material];
+      for(const m of mats){
+        if(m&&m.emissive){
+          m.emissive.setHex(name===key?0xffbd55:0x000000);
+          m.emissiveIntensity=name===key?1.8:0;
+        }
+      }
+      o.scale.setScalar(name===key?1.025:1);
+    }
   }
-}
-const box=new THREE.Box3().setFromObject(parts[key]);
-const center=box.getCenter(new THREE.Vector3());
-const size=box.getSize(new THREE.Vector3());
-const dist=Math.max(size.x,size.y,size.z,1)*1.65+1.2;
-const direction=new THREE.Vector3(1,.62,1).normalize();
-const endPos=center.clone().add(direction.multiplyScalar(dist));
-const startPos=camera.position.clone(),startTarget=controls.target.clone();
-let t=0;
-controls.autoRotate=false;
-const autoButton=document.querySelector('#auto');
-autoButton.classList.remove('active');
-autoButton.textContent='AUTO ROTATE OFF';
-function move(){
-  t=Math.min(1,t+.04);
-  const e=1-Math.pow(1-t,3);
-  camera.position.lerpVectors(startPos,endPos,e);
-  controls.target.lerpVectors(startTarget,center,e);
-  if(t<1)requestAnimationFrame(move);
-}
-move();
-glow.position.copy(center).add(new THREE.Vector3(0,1.3,0));
-glow.intensity=36;
-}
-document.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('active',b.dataset.part===key));
-for(const [name,arr] of Object.entries(materials)){for(const o of arr){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m&&m.emissive){m.emissive.setHex(name===key?0xffbd55:0x000000);m.emissiveIntensity=name===key?1.8:0}}o.scale.setScalar(name===key?1.025:1)}}
-const box=new THREE.Box3().setFromObject(parts[key]);const center=box.getCenter(new THREE.Vector3());const size=box.getSize(new THREE.Vector3());const dist=Math.max(size.x,size.y,size.z,1)*2.1+2.1;const direction=new THREE.Vector3(1,.65,1).normalize();const endPos=center.clone().add(direction.multiplyScalar(dist));const startPos=camera.position.clone(),startTarget=controls.target.clone();let t=0;controls.autoRotate=false;document.querySelector('#auto').classList.remove('active');document.querySelector('#auto').textContent='360° AUTO ROTATE: OFF';
-function move(){t=Math.min(1,t+.035);const e=1-Math.pow(1-t,3);camera.position.lerpVectors(startPos,endPos,e);controls.target.lerpVectors(startTarget,center,e);if(t<1)requestAnimationFrame(move)}move();
-glow.position.copy(center).add(new THREE.Vector3(0,1.3,0));glow.intensity=36;
+  const box=new THREE.Box3().setFromObject(parts[key]);
+  const center=box.getCenter(new THREE.Vector3());
+  const size=box.getSize(new THREE.Vector3());
+  const dist=Math.max(size.x,size.y,size.z,1)*1.65+1.2;
+  const direction=new THREE.Vector3(1,.62,1).normalize();
+  const endPos=center.clone().add(direction.multiplyScalar(dist));
+  const startPos=camera.position.clone();
+  const startTarget=controls.target.clone();
+  let t=0;
+  controls.autoRotate=false;
+  function move(){
+    t=Math.min(1,t+.035);
+    const e=1-Math.pow(1-t,3);
+    camera.position.lerpVectors(startPos,endPos,e);
+    controls.target.lerpVectors(startTarget,center,e);
+    if(t<1) requestAnimationFrame(move);
+    else labelNodes[key].element.style.display='block';
+  }
+  move();
+  glow.position.copy(center).add(new THREE.Vector3(0,1.3,0));
+  glow.intensity=36;
 }
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
 canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
