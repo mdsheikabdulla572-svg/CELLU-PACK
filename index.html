@@ -146,30 +146,30 @@ const petri=group('petri');
 const dishGlass=material(0xc9dce4,.16,.08,{transparent:true,opacity:.42});
 const dishRim=material(0xdce7ed,.18,.18,{transparent:true,opacity:.78});
 const agarMat=material(0xb9c9a2,.32,0,{transparent:true,opacity:.88});
-add(petri,new THREE.CylinderGeometry(1.34,1.34,.16,80),dishGlass,4.25,.48,0,'petri');
-add(petri,new THREE.TorusGeometry(1.29,.075,12,80),dishRim,4.25,.59,0,'petri');
-add(petri,new THREE.CylinderGeometry(1.22,1.22,.055,80),agarMat,4.25,.59,0,'petri');
-add(petri,new THREE.TorusGeometry(1.34,.045,10,80),dishRim,4.25,.68,0,'petri');
+add(petri,new THREE.CylinderGeometry(1.34,1.34,.16,80),dishGlass,0,2.58,0,'petri');
+add(petri,new THREE.TorusGeometry(1.29,.075,12,80),dishRim,0,2.69,0,'petri');
+add(petri,new THREE.CylinderGeometry(1.22,1.22,.055,80),agarMat,0,2.69,0,'petri');
+add(petri,new THREE.TorusGeometry(1.34,.045,10,80),dishRim,0,2.78,0,'petri');
 // Transparent lid shown slightly above the dish so the plate construction is visible.
-add(petri,new THREE.CylinderGeometry(1.39,1.39,.075,80),dishGlass,4.25,.91,0,'petri');
-add(petri,new THREE.TorusGeometry(1.37,.055,12,80),dishRim,4.25,.95,0,'petri');
+add(petri,new THREE.CylinderGeometry(1.39,1.39,.075,80),dishGlass,0,3.01,0,'petri');
+add(petri,new THREE.TorusGeometry(1.37,.055,12,80),dishRim,0,3.05,0,'petri');
 // Stylized coloured dots represent a generic culture illustration only.
 const culture=group('culture');
 const cultureMat=material(0x7d9b58,.42,0);
 for(let i=0;i<24;i++){
   const a=i*2.39996, rr=.18+Math.sqrt((i+.5)/24)*.82;
   const dot=new THREE.Mesh(new THREE.SphereGeometry(.045+(i%3)*.012,12,10),cultureMat);
-  dot.position.set(4.25+Math.cos(a)*rr,.66,Math.sin(a)*rr);
+  dot.position.set(0+Math.cos(a)*rr,2.76,Math.sin(a)*rr);
   dot.scale.y=.48;dot.castShadow=true;dot.userData.part='culture';culture.add(dot);clickable.push(dot);
   if(!materials.culture)materials.culture=[];materials.culture.push(dot);
 }
 // Separate translucent bacterial-cellulose cover layer above the Petri-plate lid.
 const bcCover=group('bcCover');
 const bcCoverMat=material(0x9be2d0,.2,.05,{transparent:true,opacity:.48,side:THREE.DoubleSide,depthWrite:false});
-add(bcCover,new THREE.CylinderGeometry(1.43,1.43,.035,80),bcCoverMat,4.25,1.16,0,'bcCover');
-add(bcCover,new THREE.TorusGeometry(1.42,.025,10,80),material(0xd8f2e9,.2,.1),4.25,1.18,0,'bcCover');
+add(bcCover,new THREE.CylinderGeometry(1.43,1.43,.035,80),bcCoverMat,0,3.36,0,'bcCover');
+add(bcCover,new THREE.TorusGeometry(1.42,.025,10,80),material(0xd8f2e9,.2,.1),0,3.38,0,'bcCover');
 // Labels anchored to each component
-const labelSpecs={film:['01  BC FILM + AgNP VISUAL',-4.1,2.05,0],petri:['07  PETRI PLATE',4.25,1.45,0],culture:['08  CULTURE SAMPLE (ILLUSTRATIVE)',4.25,.83,0],bcCover:['09  BACTERIAL CELLULOSE COVER',4.25,1.55,0],shell:['02  OUTER SHELL',0,1.75,2.12],base:['03  SUPPORT BASE',0,-.02,2.25],cushion:['04  POROUS CUSHION',1.55,.82,-1.15],liner:['05  INNER LINER',-1.5,.72,1.2],sample:['06  PRODUCT SAMPLE',0,2.05,0]};
+const labelSpecs={film:['01  BC FILM + AgNP VISUAL',-4.1,2.05,0],petri:['07  PETRI PLATE',0,3.55,0],culture:['08  CULTURE SAMPLE (ILLUSTRATIVE)',0,2.92,0],bcCover:['09  BACTERIAL CELLULOSE COVER',0,3.75,0],shell:['02  OUTER SHELL',0,1.75,2.12],base:['03  SUPPORT BASE',0,-.02,2.25],cushion:['04  POROUS CUSHION',1.55,.82,-1.15],liner:['05  INNER LINER',-1.5,.72,1.2],sample:['06  PRODUCT SAMPLE',0,2.05,0]};
 const labelNodes={};for(const [key,s] of Object.entries(labelSpecs)){const el=document.createElement('div');el.className='label3d';el.textContent=s[0];const obj=new CSS2DObject(el);obj.position.set(s[1],s[2],s[3]);parts[key].add(obj);labelNodes[key]=obj}
 const info={
 film:['BACTERIAL CELLULOSE + AgNP CONCEPT','A separate bacterial-cellulose sheet is shown with tiny silver-coloured dots to represent a proposed silver-nanoparticle composite concept. The dots are illustrative 3D graphics only; they do not represent a real coating or measured nanoparticle distribution.',['Research reports antibacterial activity in some bacterial-cellulose / silver-nanoparticle composite films.','This model does not prove Petri-plate contamination prevention or sterility; those claims require independent validation.']],
