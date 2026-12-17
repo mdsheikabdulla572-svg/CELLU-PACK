@@ -145,7 +145,8 @@ petri:['PETRI PLATE','A transparent Petri dish and lid are shown as a separate d
 culture:['CULTURE SAMPLE (ILLUSTRATIVE)','The coloured dots are generic visual markers representing a sample area; they are not real or live microorganisms.',['Included only to explain the proposed cover arrangement.','No culturing or contamination-control performance is demonstrated.']],
 bcCover:['BACTERIAL CELLULOSE COVER','A separate translucent layer represents a proposed bacterial-cellulose cover placed above the Petri-plate lid.',['Shown separately so its position and function can be explained.','Barrier performance and sterility require independent validation.']]
 };
-let selected=null,exploded=false,labelsOn=false,xrayOn=false;\nconst originalMats=new Map();const originalPositions={};for(const [k,g] of Object.entries(parts))originalPositions[k]=g.position.clone();
+let selected=null,exploded=false,labelsOn=false,xrayOn=false;
+const originalMats=new Map();const originalPositions={};for(const [k,g] of Object.entries(parts))originalPositions[k]=g.position.clone();
 const glow=new THREE.PointLight(0xe0c99b,0,10);scene.add(glow);
 function focus(key){
   if(!parts[key]) return;
