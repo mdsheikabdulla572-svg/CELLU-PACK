@@ -17,11 +17,15 @@ button{border:1px solid #64727f;background:#202b36eF;color:#f4f1eb;padding:8px 1
 button.active,.primary{background:#d9a85f;color:#18212b;border-color:#f0d5a4}
 .label3d{background:#111820d9;border:1px solid #d9a85f;color:#fff0d6;border-radius:4px;padding:3px 5px;font:700 8px Arial;white-space:nowrap;pointer-events:none}
 @media(max-width:600px){.brand{font-size:16px}.sub{font-size:8px}.hud{bottom:9px;gap:5px}.hud button{padding:8px 9px;font-size:9px}.viewtag{top:10px;right:9px;font-size:8px}}
+
+#toolbar{position:absolute;z-index:20;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:min(96%,760px);padding:9px;background:#101820df;border:1px solid #65717b;border-radius:12px;backdrop-filter:blur(8px)}
+#toolbar button{font-size:11px;padding:9px 12px}#explain{position:absolute;z-index:18;right:14px;top:14px;width:min(310px,calc(100% - 28px));max-height:42vh;overflow:auto;padding:13px 15px;border:1px solid #8b927f;border-radius:10px;background:#121a19ed;color:#f3f0e7;display:none;box-shadow:0 8px 28px #0008}#explain h3{margin:0 0 7px;color:#e6d5ae;font-size:14px}#explain p{font-size:12px;line-height:1.45;margin:5px 0}#explain ul{font-size:11px;line-height:1.45;padding-left:18px;margin:6px 0}#mode{position:absolute;z-index:15;top:12px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.1em;color:#e8dfca;background:#121a19c9;border:1px solid #777d72;border-radius:20px;padding:6px 11px}
+@media(max-width:600px){#toolbar{bottom:7px;gap:5px;padding:6px;width:98%}#toolbar button{font-size:9px;padding:8px 9px}#explain{top:42px;right:8px;max-height:34vh;width:min(275px,calc(100% - 16px))}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
-<main><section class="viewer"><canvas id="scene"></canvas></section></main>
+<main><section class="viewer"><canvas id="scene"></canvas></section></main><div id="mode">REALISTIC VIEW</div><section id="explain"><h3 id="ex-title"></h3><p id="ex-desc"></p><ul id="ex-points"></ul></section><nav id="toolbar"><button id="rotate">360° ROTATE: ON</button><button id="xray">X-RAY VIEW</button><button id="explode">EXPLODED VIEW</button><button id="labels">SHOW LABELS</button><button id="reset">RESET MODEL</button></nav>
 
 
 
@@ -141,7 +145,7 @@ petri:['PETRI PLATE','A transparent Petri dish and lid are shown as a separate d
 culture:['CULTURE SAMPLE (ILLUSTRATIVE)','The coloured dots are generic visual markers representing a sample area; they are not real or live microorganisms.',['Included only to explain the proposed cover arrangement.','No culturing or contamination-control performance is demonstrated.']],
 bcCover:['BACTERIAL CELLULOSE COVER','A separate translucent layer represents a proposed bacterial-cellulose cover placed above the Petri-plate lid.',['Shown separately so its position and function can be explained.','Barrier performance and sterility require independent validation.']]
 };
-let selected=null,exploded=false,labelsOn=true;
+let selected=null,exploded=false,labelsOn=false,xrayOn=false;\nconst originalMats=new Map();const originalPositions={};for(const [k,g] of Object.entries(parts))originalPositions[k]=g.position.clone();
 const glow=new THREE.PointLight(0xe0c99b,0,10);scene.add(glow);
 function focus(key){
   if(!parts[key]) return;
@@ -175,12 +179,20 @@ function focus(key){
     camera.position.lerpVectors(startPos,endPos,e);
     controls.target.lerpVectors(startTarget,center,e);
     if(t<1) requestAnimationFrame(move);
-    else labelNodes[key].element.style.display='block';
+    else {if(labelsOn)labelNodes[key].element.style.display='block';showExplanation(key);}
   }
   move();
   glow.position.copy(center).add(new THREE.Vector3(0,1.3,0));
   glow.intensity=8;
 }
+function showExplanation(key){const d=info[key];if(!d)return;document.getElementById('ex-title').textContent=d[0];document.getElementById('ex-desc').textContent=d[1];const ul=document.getElementById('ex-points');ul.replaceChildren(...d[2].map(t=>{const li=document.createElement('li');li.textContent=t;return li}));document.getElementById('explain').style.display='block'}
+function setXray(on){xrayOn=on;for(const g of Object.values(parts))g.traverse(o=>{if(!o.isMesh)return;if(on){if(!originalMats.has(o))originalMats.set(o,o.material);const base=Array.isArray(o.material)?o.material[0]:o.material;const m=base.clone();m.transparent=true;m.opacity=.19;m.depthWrite=false;m.wireframe=false;m.color.set(0x9bc6d0);m.emissive.set(0x163b4a);m.emissiveIntensity=.35;o.material=m}else if(originalMats.has(o)){o.material=originalMats.get(o);originalMats.delete(o)}});document.getElementById('xray').classList.toggle('active',on);document.getElementById('mode').textContent=on?'X-RAY / INTERNAL LAYERS':'REALISTIC VIEW'}
+function setExploded(on){exploded=on;const offsets={film:[-1.4,.2,0],shell:[0,.45,0],base:[0,-.25,0],cushion:[0,.7,0],liner:[0,.35,0],sample:[0,1.0,0],petri:[0,0,0],culture:[0,0,0],bcCover:[0,1.0,0]};for(const [k,g] of Object.entries(parts)){const v=originalPositions[k].clone();if(on&&offsets[k])v.add(new THREE.Vector3(...offsets[k]));g.position.copy(v)}document.getElementById('explode').classList.toggle('active',on);document.getElementById('mode').textContent=on?'EXPLODED COMPONENT VIEW':(xrayOn?'X-RAY / INTERNAL LAYERS':'REALISTIC VIEW')}
+document.getElementById('rotate').addEventListener('click',()=>{controls.autoRotate=!controls.autoRotate;document.getElementById('rotate').textContent='360° ROTATE: '+(controls.autoRotate?'ON':'OFF');document.getElementById('rotate').classList.toggle('active',controls.autoRotate)});
+document.getElementById('xray').addEventListener('click',()=>setXray(!xrayOn));
+document.getElementById('explode').addEventListener('click',()=>setExploded(!exploded));
+document.getElementById('labels').addEventListener('click',()=>{labelsOn=!labelsOn;for(const [k,n] of Object.entries(labelNodes))n.element.style.display=labelsOn&&selected===k?'block':'none';document.getElementById('labels').classList.toggle('active',labelsOn)});
+document.getElementById('reset').addEventListener('click',()=>{setExploded(false);setXray(false);selected=null;labelsOn=false;for(const n of Object.values(labelNodes))n.element.style.display='none';document.getElementById('explain').style.display='none';controls.target.set(-.65,1.25,0);camera.position.set(10.8,8,13.5);controls.autoRotate=true;controls.update();document.getElementById('rotate').textContent='360° ROTATE: ON';document.getElementById('rotate').classList.add('active');document.getElementById('labels').classList.remove('active')});
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
 canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
 canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)return;const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(clickable,false);if(hits.length){const key=hits[0].object.userData.part;if(key)focus(key)}down=null});
