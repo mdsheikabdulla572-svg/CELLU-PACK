@@ -123,7 +123,7 @@ add(bcCover,new THREE.CylinderGeometry(1.43,1.43,.035,80),bcCoverMat,0,3.36,0,'b
 add(bcCover,new THREE.TorusGeometry(1.42,.025,10,80),material(0xd8f2e9,.2,.1),0,3.38,0,'bcCover');
 // Labels anchored to each component
 const labelSpecs={film:['01  BC FILM + AgNP VISUAL',-4.1,2.05,0],petri:['07  PETRI PLATE',0,3.55,0],culture:['08  CULTURE SAMPLE (ILLUSTRATIVE)',0,2.92,0],bcCover:['09  BACTERIAL CELLULOSE COVER',0,3.75,0],shell:['02  OUTER SHELL',0,1.75,2.12],base:['03  SUPPORT BASE',0,-.02,2.25],cushion:['04  POROUS CUSHION',1.55,.82,-1.15],liner:['05  INNER LINER',-1.5,.72,1.2],sample:['06  PRODUCT SAMPLE',0,2.05,0]};
-const labelNodes={};for(const [key,s] of Object.entries(labelSpecs)){const el=document.createElement('div');el.className='label3d';el.textContent=s[0];const obj=new CSS2DObject(el);obj.position.set(s[1],s[2],s[3]);parts[key].add(obj);labelNodes[key]=obj}
+const labelNodes={};for(const [key,s] of Object.entries(labelSpecs)){const el=document.createElement('div');el.className='label3d';el.textContent=s[0];const obj=new CSS2DObject(el);obj.position.set(s[1],s[2],s[3]);parts[key].add(obj);labelNodes[key]=obj;el.style.display='none'}
 const info={
 film:['BACTERIAL CELLULOSE + AgNP CONCEPT','A separate bacterial-cellulose sheet is shown with tiny silver-coloured dots to represent a proposed silver-nanoparticle composite concept. The dots are illustrative 3D graphics only; they do not represent a real coating or measured nanoparticle distribution.',['Research reports antibacterial activity in some bacterial-cellulose / silver-nanoparticle composite films.','This model does not prove Petri-plate contamination prevention or sterility; those claims require independent validation.']],
 shell:['OUTER PROTECTIVE SHELL','A rigid-form enclosure concept that surrounds the internal packaging layers.',['Defines the package geometry and helps keep the assembly together.','The rail-based design can be resized for different product formats.']],
@@ -137,7 +137,41 @@ bcCover:['BACTERIAL CELLULOSE COVER','A separate translucent layer represents a 
 };
 let selected='film',exploded=false,labelsOn=true;
 const glow=new THREE.PointLight(0xffd28a,0,10);scene.add(glow);
-function focus(key){selected=key;const d=info[key];document.querySelector('#partTitle').textContent=d[0];document.querySelector('#partDesc').textContent=d[1];document.querySelector('#partPoints').innerHTML=d[2].map(t=>'<li>'+t+'</li>').join('');
+function focus(key){
+selected=key;
+for(const [name,node] of Object.entries(labelNodes)){
+  node.element.style.display=(labelsOn && name===key)?'block':'none';
+}
+for(const [name,arr] of Object.entries(materials)){
+  for(const o of arr){
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    for(const m of mats){if(m&&m.emissive){m.emissive.setHex(name===key?0xffbd55:0x000000);m.emissiveIntensity=name===key?1.8:0}}
+    o.scale.setScalar(name===key?1.025:1);
+  }
+}
+const box=new THREE.Box3().setFromObject(parts[key]);
+const center=box.getCenter(new THREE.Vector3());
+const size=box.getSize(new THREE.Vector3());
+const dist=Math.max(size.x,size.y,size.z,1)*1.65+1.2;
+const direction=new THREE.Vector3(1,.62,1).normalize();
+const endPos=center.clone().add(direction.multiplyScalar(dist));
+const startPos=camera.position.clone(),startTarget=controls.target.clone();
+let t=0;
+controls.autoRotate=false;
+const autoButton=document.querySelector('#auto');
+autoButton.classList.remove('active');
+autoButton.textContent='AUTO ROTATE OFF';
+function move(){
+  t=Math.min(1,t+.04);
+  const e=1-Math.pow(1-t,3);
+  camera.position.lerpVectors(startPos,endPos,e);
+  controls.target.lerpVectors(startTarget,center,e);
+  if(t<1)requestAnimationFrame(move);
+}
+move();
+glow.position.copy(center).add(new THREE.Vector3(0,1.3,0));
+glow.intensity=36;
+}
 document.querySelectorAll('[data-part]').forEach(b=>b.classList.toggle('active',b.dataset.part===key));
 for(const [name,arr] of Object.entries(materials)){for(const o of arr){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m&&m.emissive){m.emissive.setHex(name===key?0xffbd55:0x000000);m.emissiveIntensity=name===key?1.8:0}}o.scale.setScalar(name===key?1.025:1)}}
 const box=new THREE.Box3().setFromObject(parts[key]);const center=box.getCenter(new THREE.Vector3());const size=box.getSize(new THREE.Vector3());const dist=Math.max(size.x,size.y,size.z,1)*2.1+2.1;const direction=new THREE.Vector3(1,.65,1).normalize();const endPos=center.clone().add(direction.multiplyScalar(dist));const startPos=camera.position.clone(),startTarget=controls.target.clone();let t=0;controls.autoRotate=false;document.querySelector('#auto').classList.remove('active');document.querySelector('#auto').textContent='360° AUTO ROTATE: OFF';
@@ -150,8 +184,34 @@ canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
 canvas.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)return;const r=canvas.getBoundingClientRect();pointer.x=(e.clientX-r.left)/r.width*2-1;pointer.y=-(e.clientY-r.top)/r.height*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(clickable,false);if(hits.length){const key=hits[0].object.userData.part;if(key)focus(key)}down=null});
 document.querySelector('#auto').onclick=()=>{controls.autoRotate=!controls.autoRotate;const b=document.querySelector('#auto');b.textContent='360° AUTO ROTATE: '+(controls.autoRotate?'ON':'OFF');b.classList.toggle('active',controls.autoRotate)};
 document.querySelector('#explode').onclick=()=>{exploded=!exploded;const offsets={film:{x:-.5,y:.4,z:0},petri:{x:0,y:exploded?0:0,z:0},culture:{x:0,y:exploded?.55:0,z:0},bcCover:{x:0,y:exploded?1.05:0,z:0},shell:{x:0,y:exploded?1.35:0,z:0},base:{x:0,y:0,z:0},cushion:{x:0,y:exploded?.55:0,z:0},liner:{x:0,y:exploded?.9:0,z:0},sample:{x:0,y:exploded?1.6:0,z:0}};for(const [k,p] of Object.entries(parts)){const o=offsets[k];p.position.set(exploded?o.x:0,exploded?o.y:0,exploded?o.z:0)}document.querySelector('#explode').classList.toggle('active',exploded);document.querySelector('#explode').textContent=exploded?'ASSEMBLED VIEW':'EXPLODED VIEW'};
-document.querySelector('#labels').onclick=()=>{labelsOn=!labelsOn;for(const n of Object.values(labelNodes))n.element.style.display=labelsOn?'block':'none';document.querySelector('#labels').textContent='LABELS: '+(labelsOn?'ON':'OFF')};
-document.querySelector('#reset').onclick=()=>{exploded=false;for(const p of Object.values(parts))p.position.set(0,0,0);camera.position.set(8,6.5,9);controls.target.set(0,.6,0);controls.autoRotate=true;document.querySelector('#auto').textContent='360° AUTO ROTATE: ON';document.querySelector('#auto').classList.add('active');document.querySelector('#explode').textContent='EXPLODED VIEW';document.querySelector('#explode').classList.remove('active');focus('film')};
+document.querySelector('#labels').onclick=()=>{
+labelsOn=!labelsOn;
+for(const [name,node] of Object.entries(labelNodes)){
+  node.element.style.display=(labelsOn && name===selected)?'block':'none';
+}
+document.querySelector('#labels').textContent=labelsOn?'LABEL: ON':'LABEL: OFF';
+};
+document.querySelector('#reset').onclick=()=>{
+exploded=false;
+for(const p of Object.values(parts))p.position.set(0,0,0);
+camera.position.set(10.8,8.0,13.5);
+controls.target.set(-.65,1.25,0);
+controls.autoRotate=true;
+controls.update();
+selected=null;
+for(const node of Object.values(labelNodes))node.element.style.display='none';
+for(const [name,arr] of Object.entries(materials)){
+  for(const o of arr){
+    const mats=Array.isArray(o.material)?o.material:[o.material];
+    for(const m of mats){if(m&&m.emissive){m.emissive.setHex(0x000000);m.emissiveIntensity=0}}
+    o.scale.setScalar(1);
+  }
+}
+document.querySelector('#auto').textContent='360° ROTATE';
+document.querySelector('#auto').classList.add('active');
+document.querySelector('#explode').textContent='EXPLODE';
+document.querySelector('#explode').classList.remove('active');
+};
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);labelRenderer.setSize(w,h)}window.addEventListener('resize',resize);resize();controls.target.set(-0.65,1.25,0);camera.position.set(10.8,8.0,13.5);controls.update();
 let clock=0;function animate(){requestAnimationFrame(animate);clock+=.018;const p=filmMesh.geometry.attributes.position;for(let i=0;i<p.count;i++){const x=filmBase[i*3],z=filmBase[i*3+2];p.array[i*3+1]=filmBase[i*3+1]+Math.sin(x*2.1+clock)*.045+Math.sin(z*2.5-clock*.7)*.025}p.needsUpdate=true;filmMesh.geometry.computeVertexNormals();filmEdge.geometry.dispose();filmEdge.geometry=new THREE.EdgesGeometry(filmMesh.geometry,15);controls.update();renderer.render(scene,camera);labelRenderer.render(scene,camera)}animate();
 </script>
