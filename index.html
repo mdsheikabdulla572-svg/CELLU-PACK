@@ -31,36 +31,36 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
 const canvas=document.querySelector('#scene');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x18212b);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x202426);
 const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(8,6.5,9);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
 const labelRenderer=new CSS2DRenderer();labelRenderer.domElement.style.position='absolute';labelRenderer.domElement.style.inset='0';labelRenderer.domElement.style.pointerEvents='none';canvas.parentElement.appendChild(labelRenderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.6,0);controls.enableDamping=true;controls.dampingFactor=.055;controls.enableRotate=true;controls.autoRotate=true;controls.autoRotateSpeed=1.25;controls.minDistance=3.2;controls.maxDistance=19;controls.maxPolarAngle=Math.PI*.48;
-scene.add(new THREE.HemisphereLight(0xe7edf4,0x29313b,2.25));
-const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(5,10,7);key.castShadow=true;scene.add(key);
-const rim=new THREE.PointLight(0xe7b96f,38,18);rim.position.set(-5,4,-4);scene.add(rim);
-const fill=new THREE.PointLight(0x8ba6c1,22,16);fill.position.set(4,3,5);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xe7e2d7,0x39352e,1.35));
+const key=new THREE.DirectionalLight(0xfff1dc,2.0);key.position.set(5,10,7);key.castShadow=true;scene.add(key);
+const rim=new THREE.PointLight(0xd6c4a2,10,18);rim.position.set(-5,4,-4);scene.add(rim);
+const fill=new THREE.PointLight(0xb8c5c8,7,16);fill.position.set(4,3,5);scene.add(fill);
 const ground=new THREE.Mesh(new THREE.CircleGeometry(10,80),new THREE.MeshStandardMaterial({color:0x343d47,roughness:.9}));ground.rotation.x=-Math.PI/2;ground.position.y=-.65;ground.receiveShadow=true;scene.add(ground);
-const stage=new THREE.Mesh(new THREE.CylinderGeometry(4.4,4.55,.22,96),new THREE.MeshStandardMaterial({color:0x49545f,metalness:.58,roughness:.3}));stage.position.y=-.52;stage.receiveShadow=true;stage.castShadow=true;scene.add(stage);
+const stage=new THREE.Mesh(new THREE.CylinderGeometry(4.4,4.55,.22,96),new THREE.MeshStandardMaterial({color:0x55534d,metalness:.12,roughness:.78}));stage.position.y=-.52;stage.receiveShadow=true;stage.castShadow=true;scene.add(stage);
 const root=new THREE.Group();scene.add(root);const parts={};const clickable=[];
 const materials={};
 function material(color,rough=.4,metal=0,extra={}){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra})}
-const matFilm=material(0xd5e4e8,.22,.12,{transparent:true,opacity:.64,side:THREE.DoubleSide,depthWrite:false});
-const matShell=material(0x59636d,.28,.35);
-const matBase=material(0x687681,.3,.3);
-const matCushion=material(0x7da9bd,.28,.22);
-const matLiner=material(0xb8a6c7,.3,.12);
-const matSample=material(0xd9ad69,.22,.62);
+const matFilm=material(0xe2dfcf,.82,0,{transparent:true,opacity:.88,side:THREE.DoubleSide,depthWrite:false});
+const matShell=material(0x77766d,.82,.02);
+const matBase=material(0x77766d,.78,.04);
+const matCushion=material(0xb2aa91,.88,0);
+const matLiner=material(0xd0c9b8,.86,0);
+const matSample=material(0x9b8c70,.72,.03);
 function group(name){const g=new THREE.Group();root.add(g);parts[name]=g;return g}
 function add(g,geo,mat,x=0,y=0,z=0,part){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;o.userData.part=part;g.add(o);clickable.push(o);if(!materials[part])materials[part]=[];materials[part].push(o);return o}
 function roundedBox(w,h,d,r,segments=5){const shape=new THREE.Shape();shape.moveTo(-w/2+r,-h/2);shape.lineTo(w/2-r,-h/2);shape.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);shape.lineTo(w/2,h/2-r);shape.quadraticCurveTo(w/2,h/2,w/2-r,h/2);shape.lineTo(-w/2+r,h/2);shape.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);shape.lineTo(-w/2,-h/2+r);shape.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);const geo=new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:true,bevelSegments:segments,steps:1,bevelSize:.045,bevelThickness:.045,curveSegments:8});geo.translate(0,0,-d/2);return geo}
 // Structural base
 const base=group('base');add(base,new THREE.BoxGeometry(5.5,.34,4.25),matBase,0,0,0,'base');add(base,new THREE.BoxGeometry(5.12,.08,3.87),material(0xb7c2c7,.32,.22),0,.2,0,'base');
 // Raised rounded outer shell: four engineered rails, not a cardboard carton
-const shell=group('shell');const rail=material(0x58636e,.28,.35);
+const shell=group('shell');const rail=material(0x77766d,.82,.02);
 add(shell,new THREE.BoxGeometry(5.45,1.25,.24),rail,0,.78,-2.02,'shell');add(shell,new THREE.BoxGeometry(5.45,1.25,.24),rail,0,.78,2.02,'shell');add(shell,new THREE.BoxGeometry(.24,1.25,3.85),rail,-2.62,.78,0,'shell');add(shell,new THREE.BoxGeometry(.24,1.25,3.85),rail,2.62,.78,0,'shell');
 // Fine metallic rim accent
-const trim=material(0xd5b47a,.22,.78);for(const [x,z,sx,sz] of [[0,-2.02,5.5,.035],[0,2.02,5.5,.035],[-2.62,0,.035,4],[2.62,0,.035,4]])add(shell,new THREE.BoxGeometry(sx,.045,sz),trim,x,1.42,z,'shell');
+const trim=material(0x9b927d,.72,.12);for(const [x,z,sx,sz] of [[0,-2.02,5.5,.035],[0,2.02,5.5,.035],[-2.62,0,.035,4],[2.62,0,.035,4]])add(shell,new THREE.BoxGeometry(sx,.045,sz),trim,x,1.42,z,'shell');
 // Porous lattice cushion as connected-looking cellular rings
 const cushion=group('cushion');const tubeMat=matCushion;
 for(let x=-2.05;x<=2.06;x+=.42){for(let z=-1.45;z<=1.46;z+=.42){if(Math.hypot(x,z)>1.05){const tor=new THREE.Mesh(new THREE.TorusGeometry(.145,.045,8,16),tubeMat);tor.position.set(x,.43,z);tor.rotation.x=Math.PI/2;tor.castShadow=true;tor.userData.part='cushion';cushion.add(tor);clickable.push(tor);if(!materials.cushion)materials.cushion=[];materials.cushion.push(tor)}}}
@@ -72,8 +72,15 @@ const sample=group('sample');add(sample,new THREE.CylinderGeometry(.48,.48,1.08,
 const film=group('film');
 const filmGeo=new THREE.PlaneGeometry(3.25,2.25,42,30);filmGeo.rotateX(-Math.PI/2);
 const filmMesh=add(film,filmGeo,matFilm,-4.1,1.0,0,'film');
+ // Subtle cellulose micro-fibre texture: procedural visual texture, not a measured specimen scan.
+ const fibreCanvas=document.createElement('canvas');fibreCanvas.width=1024;fibreCanvas.height=768;
+ const fx=fibreCanvas.getContext('2d');fx.fillStyle='#d8d4c5';fx.fillRect(0,0,1024,768);
+ let seed=27;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<18000;i++){const x=rand()*1024,y=rand()*768,len=4+rand()*34;fx.strokeStyle=rand()>.5?'rgba(255,255,245,.16)':'rgba(92,86,70,.09)';fx.lineWidth=.35+rand()*.8;fx.beginPath();fx.moveTo(x,y);fx.lineTo(x+len,y+(rand()-.5)*5);fx.stroke()}
+ const fibreTexture=new THREE.CanvasTexture(fibreCanvas);fibreTexture.colorSpace=THREE.SRGBColorSpace;
+ matFilm.map=fibreTexture;matFilm.bumpMap=fibreTexture;matFilm.bumpScale=.035;matFilm.needsUpdate=true;
 const filmBase=Float32Array.from(filmGeo.attributes.position.array);
-const fibrilMat=new THREE.LineBasicMaterial({color:0xf0d7ad,transparent:true,opacity:.78});
+const fibrilMat=new THREE.LineBasicMaterial({color:0xb9ad91,transparent:true,opacity:.34});
 const fibres=new THREE.Group();film.add(fibres);
 for(let i=0;i<18;i++){const pts=[];for(let j=0;j<=30;j++){const x=-1.55+j*.103;const z=-1.02+i*.12+Math.sin(j*.42+i)*.025;pts.push(new THREE.Vector3(x,.012,z))}const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),fibrilMat);fibres.add(line)}
 for(let i=0;i<18;i++){const pts=[];for(let j=0;j<=24;j++){const z=-1.05+j*.087;const x=-1.55+i*.18+Math.sin(j*.38+i)*.028;pts.push(new THREE.Vector3(x,.016,z))}fibres.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),fibrilMat))}
@@ -81,7 +88,7 @@ const filmEdge=new THREE.LineSegments(new THREE.EdgesGeometry(filmGeo,15),new TH
 // Illustrative silver-coloured AgNP particles on the separate cellulose sheet.
 // These dots are a visual concept only, not a fabricated or validated coating.
 const agnpGroup=new THREE.Group();film.add(agnpGroup);
-const agnpMat=material(0xc9d2dc,.16,.96,{metalness:.96,roughness:.16});
+const agnpMat=material(0x777d80,.48,.42);
 for(let i=0;i<96;i++){
   const col=i%12,row=Math.floor(i/12);
   const x=-1.42+col*.255+Math.sin(i*2.17)*.035;
@@ -107,7 +114,7 @@ add(petri,new THREE.CylinderGeometry(1.39,1.39,.075,80),dishGlass,0,3.01,0,'petr
 add(petri,new THREE.TorusGeometry(1.37,.055,12,80),dishRim,0,3.05,0,'petri');
 // Stylized coloured dots represent a generic culture illustration only.
 const culture=group('culture');
-const cultureMat=material(0x7d9b58,.42,0);
+const cultureMat=material(0x7b765f,.8,0);
 for(let i=0;i<24;i++){
   const a=i*2.39996, rr=.18+Math.sqrt((i+.5)/24)*.82;
   const dot=new THREE.Mesh(new THREE.SphereGeometry(.045+(i%3)*.012,12,10),cultureMat);
@@ -117,7 +124,7 @@ for(let i=0;i<24;i++){
 }
 // Separate translucent bacterial-cellulose cover layer above the Petri-plate lid.
 const bcCover=group('bcCover');
-const bcCoverMat=material(0x9be2d0,.2,.05,{transparent:true,opacity:.48,side:THREE.DoubleSide,depthWrite:false});
+const bcCoverMat=material(0xd8d4c5,.78,0,{transparent:true,opacity:.62,side:THREE.DoubleSide,depthWrite:false});
 add(bcCover,new THREE.CylinderGeometry(1.43,1.43,.035,80),bcCoverMat,0,3.36,0,'bcCover');
 add(bcCover,new THREE.TorusGeometry(1.42,.025,10,80),material(0xd8f2e9,.2,.1),0,3.38,0,'bcCover');
 // Labels anchored to each component
@@ -135,7 +142,7 @@ culture:['CULTURE SAMPLE (ILLUSTRATIVE)','The coloured dots are generic visual m
 bcCover:['BACTERIAL CELLULOSE COVER','A separate translucent layer represents a proposed bacterial-cellulose cover placed above the Petri-plate lid.',['Shown separately so its position and function can be explained.','Barrier performance and sterility require independent validation.']]
 };
 let selected=null,exploded=false,labelsOn=true;
-const glow=new THREE.PointLight(0xffd28a,0,10);scene.add(glow);
+const glow=new THREE.PointLight(0xe0c99b,0,10);scene.add(glow);
 function focus(key){
   if(!parts[key]) return;
   selected=key;
@@ -172,7 +179,7 @@ function focus(key){
   }
   move();
   glow.position.copy(center).add(new THREE.Vector3(0,1.3,0));
-  glow.intensity=36;
+  glow.intensity=8;
 }
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
 canvas.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
